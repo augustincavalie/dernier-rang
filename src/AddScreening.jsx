@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
+
+const TMDB = 'https://api.themoviedb.org/3'
+const KEY = import.meta.env.VITE_TMDB_KEY
+const LANGS = ['VF', 'VO']
+const TYPES = ['Normale', '3D', 'IMAX', 'Dolby Cinema', '4DX', 'ScreenX', 'ICE', 'Autre']
+const WHO = ['Seul', 'Amis', 'Couple', 'Famille', 'Autre']
+const today = () => new Date().toISOString().slice(0, 10)
+
+const Chips = ({ items, value, onChange }) => (
+  <div className="chips">{items.map((i) => (
+    <button type="button" key={i} className={'chip' + (value === i ? ' on' : '')} onClick={() => onChange(value === i ? null : i)}>{i}</button>
+  ))}</div>
+)
+
+export default function AddScreening({ onClose }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [film, setFilm] = useState(null)
+  const [cinemas, setCinemas] = useState([])
+  const [err, setErr] = useState('')
+  const [f, setF] = useState({ seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', price_paid: '', with_who: null, rating: null, notes: '' })
+  const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
+
+  useEffect(() => {
+    (async () => {
+      const { data: c } = await supabase.from('cinemas').select('id,name').order('name')
+      setCinemas(c || [])
+      const { data: last } = await supabase.from('screenings').select('cinema_id,language,format').order('created_at', { ascending: false }).limit(1)
+      if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale' }))
+    })()
+  }, [])
+
+  useEffect(() => {
+    if (q.length < 2) { setResults([]); return }
+    const t = setTimeout(async () => {
+      const r = await fetch(`${TMDB}/search/movie?api_key=${KEY}&language=fr-FR&query=${encodeURIComponent(q)}`)
+      const j = await r.json()
+      setResults((j.results || []).slice(0, 6))
+    }, 300)
+    return () => clearTimeout(t)
+  }, [q])
+
+  const pick = async (m) => {
+    const d = await (await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR`)).json()
+    setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name) })
+    setResults([]); setQ('')
+  }
+  const addCinema = async () => {
+    const name = window.prompt('Nom du cinéma ?')
+    if (!name) return
+    const { data, error } = await supabase.from('cinemas').insert({ name }).select().single()
+    if (!error) { setCinemas((c) => [...c, data]); set('cinema_id', data.id) }
+  }
+  const save = async () => {
+    if (!film || !f.cinema_id) { setErr('Choisis un film et un cinéma.'); return }
+    const { error } = await supabase.from('screenings').insert({ ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null })
+    error ? setErr(error.message) : onClose(true)
+  }
+
+  return (
+    <div className="page form">
+      <header><h1>NOUVELLE SÉANCE</h1><button className="pill" onClick={() => onClose(false)}>Annuler</button></header>
+      {film ? (
+        <div className="row">
+          {film.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${film.poster_path}`} alt="" /> : <div className="ph" />}
+          <div className="info"><b>{film.title}</b><small>{film.release_year} · {film.runtime} min · {film.genres.join(', ')}</small>
+            <button className="link" onClick={() => setFilm(null)}>Changer de film</button></div>
+        </div>
+      ) : (
+        <div><input placeholder="Rechercher un film…" value={q} onChange={(e) => setQ(e.target.value)} />
+          {results.map((m) => <button key={m.id} className="res" onClick={() => pick(m)}>{m.title} <small>{(m.release_date || '').slice(0, 4)}</small></button>)}</div>
+      )}
+      <h2>QUAND ET OÙ</h2>
+      <div className="two">
+        <input type="date" min="2026-11-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} />
+        <input type="time" value={f.seen_time} onChange={(e) => set('seen_time', e.target.value)} />
+      </div>
+      <div className="two">
+        <select value={f.cinema_id} onChange={(e) => set('cinema_id', e.target.value)}>
+          <option value="">Choisir le cinéma</option>{cinemas.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <button className="pill" onClick={addCinema}>+ Salle</button>
+      </div>
+      <h2>LANGUE</h2><Chips items={LANGS} value={f.language} onChange={(v) => set('language', v)} />
+      <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
+      <h2>PRIX PAYÉ (€)</h2><input inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
+      <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />
+      <h2>TON RETOUR</h2>
+      <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
+      <textarea rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
+      {err && <p className="err">{err}</p>}
+      <button className="btn pink" onClick={save}>ENREGISTRER LA SÉANCE</button>
+    </div>
+  )
+}
