@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { supabase } from './supabase'
 
+const GOOGLE_ENABLED = false // passer à true quand la connexion Google sera configurée
+
 export default function Login() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -13,16 +15,21 @@ export default function Login() {
     <div className="login">
       <div className="logo"><span className="cy">DERNIER</span><span className="mg">RANG</span></div>
       <p className="tag">Tes séances. Tes stats. Ton récap.</p>
-      <button className="btn white" onClick={google}>Continuer avec Google</button>
-      <div className="or">ou</div>
-      {!sent
-        ? <><input type="email" placeholder="ton@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="btn pink" onClick={send} disabled={!email}>Recevoir mon code</button></>
-        : <><input inputMode="numeric" placeholder="Code reçu par e-mail" value={code} onChange={(e) => setCode(e.target.value)} />
-            <button className="btn pink" onClick={verify} disabled={!code}>Se connecter</button></>}
+      {GOOGLE_ENABLED && <><button className="btn white" onClick={google}>Continuer avec Google</button><div className="or">ou</div></>}
+      {!sent ? (
+        <>
+          <input type="email" placeholder="ton@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <button className="btn pink" onClick={send} disabled={!email}>Recevoir mon lien de connexion</button>
+        </>
+      ) : (
+        <>
+          <p>Un e-mail t'a été envoyé. Ouvre-le et clique sur le lien pour te connecter.</p>
+          <p className="small">Si ton e-mail contient un code à la place, saisis-le ici :</p>
+          <input inputMode="numeric" placeholder="Code (facultatif)" value={code} onChange={(e) => setCode(e.target.value)} />
+          <button className="btn pink" onClick={verify} disabled={!code}>Valider le code</button>
+        </>
+      )}
       {msg && <p className="err">{msg}</p>}
-      <p className="small">Pas de mot de passe : on t'envoie un code par e-mail.</p>
-      <p className="small">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité.</p>
       <p className="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
     </div>
   )
