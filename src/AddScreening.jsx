@@ -20,15 +20,21 @@ export default function AddScreening({ onClose }) {
   const [film, setFilm] = useState(null)
   const [cinemas, setCinemas] = useState([])
   const [err, setErr] = useState('')
-  const [f, setF] = useState({ seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', price_paid: '', with_who: null, rating: null, notes: '' })
+  const [subs, setSubs] = useState([])
+  const [f, setF] = useState({ seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
 
   useEffect(() => {
     (async () => {
       const { data: c } = await supabase.from('cinemas').select('id,name').order('name')
       setCinemas(c || [])
+      const { data: sb } = await supabase.from('subscriptions').select('id,name').order('name')
+      setSubs(sb || [])
       const { data: last } = await supabase.from('screenings').select('cinema_id,language,format').order('created_at', { ascending: false }).limit(1)
       if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale' }))
+      const { data: u } = await supabase.auth.getUser()
+      const fav = u.user?.user_metadata?.favorite_cinema_id
+      if (fav) setF((p) => ({ ...p, cinema_id: fav }))
     })()
   }, [])
 
@@ -55,7 +61,7 @@ export default function AddScreening({ onClose }) {
   }
   const save = async () => {
     if (!film || !f.cinema_id) { setErr('Choisis un film et un cinéma.'); return }
-    const { error } = await supabase.from('screenings').insert({ ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null })
+    const { error } = await supabase.from('screenings').insert({ ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null })
     error ? setErr(error.message) : onClose(true)
   }
 
@@ -85,7 +91,9 @@ export default function AddScreening({ onClose }) {
       </div>
       <h2>LANGUE</h2><Chips items={LANGS} value={f.language} onChange={(v) => set('language', v)} />
       <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
-      <h2>PRIX PAYÉ (€)</h2><input inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
+      <h2>OFFRE / ABONNEMENT</h2>
+      <select value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+      <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
       <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />
       <h2>TON RETOUR</h2>
       <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>

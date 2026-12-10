@@ -6,14 +6,20 @@ const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
 
 export default function Stats() {
   const [all, setAll] = useState(null)
+  const [subs, setSubs] = useState([])
   const [m, setM] = useState(first(new Date()))
-  useEffect(() => { supabase.from('screenings').select('*, cinemas(name)').then(({ data }) => setAll(data || [])) }, [])
+  useEffect(() => {
+    supabase.from('screenings').select('*, cinemas(name)').then(({ data }) => setAll(data || []))
+    supabase.from('subscriptions').select('*').then(({ data }) => setSubs(data || []))
+  }, [])
   if (!all) return null
   const key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`
   const rows = all.filter((r) => r.seen_on.startsWith(key))
   const n = rows.length
   const hours = rows.reduce((s, r) => s + (r.runtime || 0), 0) / 60
-  const spent = rows.reduce((s, r) => s + Number(r.price_paid || 0), 0)
+  const mEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0)
+  const subCost = subs.filter((s) => new Date(s.start_date) <= mEnd && (!s.end_date || new Date(s.end_date) >= m)).reduce((t, s) => t + (s.period === 'an' ? Number(s.price) / 12 : Number(s.price)), 0)
+  const spent = subCost + rows.reduce((s, r) => s + Number(r.price_paid || 0), 0)
   const top = (get) => { const c = {}; rows.forEach((r) => get(r).forEach((x) => { c[x] = (c[x] || 0) + 1 })); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || '—' }
   const days = [0, 0, 0, 0, 0, 0, 0]
   rows.forEach((r) => { days[(new Date(r.seen_on).getDay() + 6) % 7]++ })

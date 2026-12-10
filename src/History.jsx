@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 
 const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 
-export default function History() {
+export default function History({ onAccount }) {
   const [rows, setRows] = useState(null)
   useEffect(() => {
     supabase.from('screenings').select('*, cinemas(name)').order('seen_on', { ascending: false }).then(({ data }) => setRows(data || []))
@@ -12,7 +12,7 @@ export default function History() {
   const groups = rows.reduce((a, r) => { const k = month(r.seen_on); (a[k] = a[k] || []).push(r); return a }, {})
   return (
     <div className="page">
-      <header><h1>MES SÉANCES</h1><button className="pill" onClick={() => supabase.auth.signOut()}>Déconnexion</button></header>
+      <header><h1>MES SÉANCES</h1><button className="pill" onClick={onAccount}>Mon compte</button></header>
       {rows.length === 0 && <p className="empty">Aucune séance pour l'instant. Appuie sur + pour ajouter la première.</p>}
       {Object.entries(groups).map(([m, list]) => (
         <section key={m}><h2>{m.toUpperCase()}</h2>
