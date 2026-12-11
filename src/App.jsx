@@ -16,6 +16,7 @@ export default function App() {
   const [adding, setAdding] = useState(false)
   const [version, setVersion] = useState(0)
   const [view, setView] = useState(null)
+  const [editing, setEditing] = useState(null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
@@ -24,11 +25,12 @@ export default function App() {
   if (session === undefined) return null
   if (!session) return <Login />
   if (view === 'account') return <Account onBack={() => setView(null)} />
+  if (editing) return <AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} />
   if (adding) return <AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} />
   return (
     <div className="app">
       <main>
-        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} />}
+        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} />}
         {tab === 'stats' && <Stats key={version} />}
         {tab === 'badges' && <Badges key={version} />}
         {tab === 'recap' && <Recap />}

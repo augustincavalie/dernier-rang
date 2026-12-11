@@ -1,15 +1,30 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import Modal from './Modal'
 
 const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+const region = new Intl.DisplayNames(['fr'], { type: 'region' })
+const country = (c) => { try { return region.of(c) } catch { return c } }
+const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 
-export default function History({ onAccount }) {
+export default function History({ onAccount, onEdit }) {
   const [rows, setRows] = useState(null)
-  useEffect(() => {
-    supabase.from('screenings').select('*, cinemas(name)').order('seen_on', { ascending: false }).then(({ data }) => setRows(data || []))
-  }, [])
+  const [open, setOpen] = useState(null)
+  const load = () => supabase.from('screenings').select('*, cinemas(name), subscriptions(name)')
+    .order('seen_on', { ascending: false }).order('seen_time', { ascending: false }).then(({ data }) => setRows(data || []))
+  useEffect(() => { load() }, [])
+  const del = async (r) => {
+    if (!window.confirm('Supprimer cette séance ?')) return
+    await supabase.from('screenings').delete().eq('id', r.id)
+    setOpen(null); load()
+  }
   if (!rows) return null
   const groups = rows.reduce((a, r) => { const k = month(r.seen_on); (a[k] = a[k] || []).push(r); return a }, {})
+  const info = open ? [
+    ['Date', new Date(open.seen_on).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })],
+    ['Heure', open.seen_time?.slice(0, 5)], ['Cinéma', open.cinemas?.name], ['Langue', open.language], ['Type de séance', open.format],
+    ['Offre', open.subscriptions?.name], ['Prix payé', eur(open.price_paid)], ['Avec qui', open.with_who],
+  ].filter(([, v]) => v) : []
   return (
     <div className="page">
       <header><h1>MES SÉANCES</h1><button className="pill" onClick={onAccount}>Mon compte</button></header>
@@ -17,7 +32,7 @@ export default function History({ onAccount }) {
       {Object.entries(groups).map(([m, list]) => (
         <section key={m}><h2>{m.toUpperCase()}</h2>
           {list.map((r) => (
-            <article className="row" key={r.id}>
+            <article className="row tap" key={r.id} onClick={() => setOpen(r)}>
               {r.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${r.poster_path}`} alt="" /> : <div className="ph" />}
               <div className="info"><b>{r.title}</b>
                 <small>{new Date(r.seen_on).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · {r.seen_time?.slice(0, 5)} · {r.cinemas?.name}</small>
@@ -27,6 +42,27 @@ export default function History({ onAccount }) {
           ))}
         </section>
       ))}
+      {open && (
+        <Modal title={open.title} onClose={() => setOpen(null)}>
+          <div className="film">
+            {open.poster_path && <img src={`https://image.tmdb.org/t/p/w185${open.poster_path}`} alt="" />}
+            <div>
+              <small>{[open.release_year, open.runtime && `${open.runtime} min`, (open.genres || []).join(', ')].filter(Boolean).join(' · ')}</small>
+              {open.directors?.length > 0 && <small>De {open.directors.join(', ')}</small>}
+              {open.countries?.length > 0 && <small>{open.countries.map(country).join(', ')}</small>}
+              {open.rating && <div className="bigrate"><b>{open.rating}</b> / 10</div>}
+            </div>
+          </div>
+          <h2>TA SÉANCE</h2>
+          {info.map(([k, v]) => <div className="li" key={k}><span>{k}</span><b>{v}</b></div>)}
+          <h2>TES NOTES</h2>
+          <p className="notes">{open.notes || "Aucune note écrite pour cette séance."}</p>
+          <div className="two">
+            <button className="btn pink" onClick={() => { const r = open; setOpen(null); onEdit(r) }}>Modifier</button>
+            <button className="btn out" onClick={() => del(open)}>Supprimer</button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

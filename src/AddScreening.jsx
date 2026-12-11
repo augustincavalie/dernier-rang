@@ -14,14 +14,14 @@ const Chips = ({ items, value, onChange }) => (
   ))}</div>
 )
 
-export default function AddScreening({ onClose }) {
+export default function AddScreening({ onClose, initial }) {
   const [q, setQ] = useState('')
   const [results, setResults] = useState([])
-  const [film, setFilm] = useState(null)
+  const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language } : null)
   const [cinemas, setCinemas] = useState([])
   const [err, setErr] = useState('')
   const [subs, setSubs] = useState([])
-  const [f, setF] = useState({ seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
+  const [f, setF] = useState(initial ? { seen_on: initial.seen_on, seen_time: (initial.seen_time || '20:00').slice(0, 5), cinema_id: initial.cinema_id || '', language: initial.language, format: initial.format || 'Normale', subscription_id: initial.subscription_id || '', price_paid: initial.price_paid ? String(initial.price_paid) : '', with_who: initial.with_who, rating: initial.rating, notes: initial.notes || '' } : { seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
 
   useEffect(() => {
@@ -30,6 +30,7 @@ export default function AddScreening({ onClose }) {
       setCinemas(c || [])
       const { data: sb } = await supabase.from('subscriptions').select('id,name').order('name')
       setSubs(sb || [])
+      if (initial) return
       const { data: last } = await supabase.from('screenings').select('cinema_id,language,format').order('created_at', { ascending: false }).limit(1)
       if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale' }))
       const { data: u } = await supabase.auth.getUser()
@@ -61,13 +62,14 @@ export default function AddScreening({ onClose }) {
   }
   const save = async () => {
     if (!film || !f.cinema_id) { setErr('Choisis un film et un cinéma.'); return }
-    const { error } = await supabase.from('screenings').insert({ ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null })
+    const row = { ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null }
+    const { error } = initial ? await supabase.from('screenings').update(row).eq('id', initial.id) : await supabase.from('screenings').insert(row)
     error ? setErr(error.message) : onClose(true)
   }
 
   return (
     <div className="page form">
-      <header><h1>NOUVELLE SÉANCE</h1><button className="pill" onClick={() => onClose(false)}>Annuler</button></header>
+      <header><h1>{initial ? 'MODIFIER LA SÉANCE' : 'NOUVELLE SÉANCE'}</h1><button className="pill" onClick={() => onClose(false)}>Annuler</button></header>
       {film ? (
         <div className="row">
           {film.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${film.poster_path}`} alt="" /> : <div className="ph" />}
