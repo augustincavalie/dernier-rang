@@ -49,8 +49,8 @@ export default function AddScreening({ onClose }) {
   }, [q])
 
   const pick = async (m) => {
-    const d = await (await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR`)).json()
-    setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name) })
+    const d = await (await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR&append_to_response=credits`)).json()
+    setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name), directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || null })
     setResults([]); setQ('')
   }
   const addCinema = async () => {

@@ -41,3 +41,12 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .badge .emo{font-size:34px;filter:grayscale(1);opacity:.4}.badge b{font-size:13px;font-weight:500;color:var(--gr)}.badge small{color:var(--gr);font-size:12px}
 .badge.on{border-color:var(--cy);box-shadow:0 0 18px #19e3ff55}.badge.on .emo{filter:none;opacity:1}.badge.on b{color:var(--tx)}.badge.on small{color:var(--cy)}
 .recap{max-width:520px;margin:0 auto;padding-bottom:110px}.recap img{width:100%;display:block}
+.cap,.tap{cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}.card.tap{margin-bottom:12px}.ct{font-family:Poppins,sans-serif!important;font-size:16px!important;font-weight:700!important;margin-bottom:6px}
+.bars-h{display:flex;flex-direction:column;gap:10px}.bh{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:14px}
+.bh>div{height:14px;background:#28294a;border-radius:7px;overflow:hidden}.bh i{display:block;height:100%;border-radius:7px;background:var(--cy)}.bh em{font-style:normal;color:var(--gr);text-align:right}
+.li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.li b{color:var(--cy);font-weight:500}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end}
+.sheet{width:100%;max-width:520px;margin:0 auto;max-height:88vh;overflow:auto;background:#12121f;border-top:2px solid var(--cy);border-radius:28px 28px 0 0;padding:20px 20px calc(36px + env(safe-area-inset-bottom))}
+.sheet h1{font-size:24px}.x{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--tx);font-size:18px}
+.badge{cursor:pointer;color:inherit;font:inherit}.bd{text-align:center}.emo.big{font-size:72px;display:block}.emo.big.off{filter:grayscale(1);opacity:.4}.rule{font-size:17px}
+.prog{height:12px;background:#28294a;border-radius:6px;overflow:hidden;margin:14px 0}.prog i{display:block;height:100%;background:var(--cy);border-radius:6px}.bd .li{text-align:left}
