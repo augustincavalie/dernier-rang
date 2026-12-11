@@ -23,7 +23,20 @@ export default function Stats() {
   const [open, setOpen] = useState(null)
   const [m, setM] = useState(first(new Date()))
   useEffect(() => {
-    supabase.from('screenings').select('*, cinemas(name)').then(({ data }) => setAll(data || []))
+    supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
+      const rows = data || []
+      setAll(rows)
+      const missing = rows.filter((r) => !r.original_language && r.tmdb_id).slice(0, 40)
+      for (const r of missing) {
+        try {
+          const d = await (await fetch(`https://api.themoviedb.org/3/movie/${r.tmdb_id}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=fr-FR&append_to_response=credits`)).json()
+          const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx' }
+          await supabase.from('screenings').update(upd).eq('id', r.id)
+          Object.assign(r, upd)
+        } catch (e) { console.error(e) }
+      }
+      if (missing.length) setAll([...rows])
+    })
     supabase.from('subscriptions').select('*').then(({ data }) => setSubs(data || []))
   }, [])
   if (!all) return null

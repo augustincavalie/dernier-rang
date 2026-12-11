@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from './supabase'
 
-const GOOGLE_ENABLED = false // passer à true quand la connexion Google sera configurée
+const GOOGLE_ENABLED = import.meta.env.VITE_GOOGLE_ENABLED === 'true' // activé dans Vercel quand Google est configuré
 const friendly = (m = '') => /rate|limit|too many/i.test(m) ? 'Trop de tentatives. Réessaie dans quelques minutes.'
   : /invalid|expired|token/i.test(m) ? 'Code invalide ou expiré. Demande un nouveau lien.'
   : "Impossible d'envoyer l'e-mail pour le moment. Réessaie dans un instant."
@@ -16,7 +16,7 @@ export default function Login() {
   const verify = async () => { setMsg(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); if (error) { console.error(error); setMsg(friendly(error.message)) } }
   return (
     <div className="login">
-      <div className="logo"><span className="cy">DERNIER</span><span className="mg">RANG</span></div>
+      <img className="logo-img" src="/logo-ticket.png" alt="Dernier Rang" />
       <p className="tag">Tes séances. Tes stats. Ton récap.</p>
       {GOOGLE_ENABLED && <><button className="btn white" onClick={google}>Continuer avec Google</button><div className="or">ou</div></>}
       {!sent ? (
