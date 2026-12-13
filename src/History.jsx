@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Modal from './Modal'
+import { getRecos } from './reco'
 
 const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
 const country = (c) => { try { return region.of(c) } catch { return c } }
 const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 
-export default function History({ onAccount, onEdit }) {
+export default function History({ onAccount, onEdit, onReco }) {
   const [rows, setRows] = useState(null)
   const [open, setOpen] = useState(null)
+  const [recos, setRecos] = useState(null)
   const load = () => supabase.from('screenings').select('*, cinemas(name), subscriptions(name)')
     .order('seen_on', { ascending: false }).order('seen_time', { ascending: false }).then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
+  useEffect(() => {
+    if (rows && rows[0] && Math.floor((Date.now() - new Date(rows[0].seen_on)) / 86400000) >= 10) getRecos(rows).then(setRecos).catch(() => {})
+  }, [rows])
   const del = async (r) => {
     if (!window.confirm('Supprimer cette séance ?')) return
     await supabase.from('screenings').delete().eq('id', r.id)
@@ -20,6 +25,7 @@ export default function History({ onAccount, onEdit }) {
   }
   if (!rows) return null
   const groups = rows.reduce((a, r) => { const k = month(r.seen_on); (a[k] = a[k] || []).push(r); return a }, {})
+  const days = rows[0] ? Math.floor((Date.now() - new Date(rows[0].seen_on)) / 86400000) : 0
   const info = open ? [
     ['Date', new Date(open.seen_on).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })],
     ['Heure', open.seen_time?.slice(0, 5)], ['Cinéma', open.cinemas?.name], ['Langue', open.language], ['Type de séance', open.format],
@@ -28,6 +34,12 @@ export default function History({ onAccount, onEdit }) {
   return (
     <div className="page">
       <header><h1>MES SÉANCES</h1><button className="pill" onClick={onAccount}>Mon compte</button></header>
+      {days >= 10 ? (
+        <button className="shortcut nudge-top" onClick={onReco}>
+          <div><b>Ça fait {days} jours sans cinéma</b><small>Films à l'affiche qui te correspondent →</small></div>
+          {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" />)}</div>}
+        </button>
+      ) : <button className="shortcut" onClick={onReco}>🎯 Pour toi : films à l'affiche selon tes goûts →</button>}
       {rows.length === 0 && <p className="empty">Aucune séance pour l'instant. Appuie sur + pour ajouter la première.</p>}
       {Object.entries(groups).map(([m, list]) => (
         <section key={m}><h2>{m.toUpperCase()}</h2>
