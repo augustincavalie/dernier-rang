@@ -6,6 +6,7 @@ import Stats from './Stats'
 import AddScreening from './AddScreening'
 import Account from './Account'
 import Recos from './Recos'
+import Brand from './Brand'
 import Badges from './Badges'
 import Recap from './Recap'
 
@@ -25,12 +26,13 @@ export default function App() {
   }, [])
   if (session === undefined) return null
   if (!session) return <Login />
-  if (view === 'account') return <Account onBack={() => setView(null)} />
-  if (view === 'reco') return <Recos onBack={() => setView(null)} />
-  if (editing) return <AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} />
-  if (adding) return <AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} />
+  if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
+  if (view === 'reco') return <><Brand /><Recos onBack={() => setView(null)} /></>
+  if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
+  if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} /></>
   return (
     <div className="app">
+      <Brand />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} />}
         {tab === 'stats' && <Stats key={version} />}
