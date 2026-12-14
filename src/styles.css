@@ -60,3 +60,5 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .nudge b{font-size:18px}.nudge small{color:var(--gr)}.posters{display:flex;gap:10px}.posters img{width:30%;border-radius:10px}
 .tags span.hl{border-color:var(--cy);color:var(--cy)}
 .nudge-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.nudge-top>div:first-child{display:flex;flex-direction:column;gap:4px}.nudge-top b{font-size:17px}.nudge-top small{color:var(--cy);font-size:13px}.nudge-top .posters img{width:44px;border-radius:8px}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.picker .chips{margin-bottom:8px}.res small{color:var(--gr);display:block}

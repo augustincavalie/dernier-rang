@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import CinemaPicker from './CinemaPicker'
 
 const TMDB = 'https://api.themoviedb.org/3'
 const KEY = import.meta.env.VITE_TMDB_KEY
@@ -26,8 +27,6 @@ export default function AddScreening({ onClose, initial }) {
 
   useEffect(() => {
     (async () => {
-      const { data: c } = await supabase.from('cinemas').select('id,name').order('name')
-      setCinemas(c || [])
       const { data: sb } = await supabase.from('subscriptions').select('id,name').order('name')
       setSubs(sb || [])
       if (initial) return
@@ -85,12 +84,7 @@ export default function AddScreening({ onClose, initial }) {
         <input type="date" min="2026-11-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} />
         <input type="time" value={f.seen_time} onChange={(e) => set('seen_time', e.target.value)} />
       </div>
-      <div className="two">
-        <select value={f.cinema_id} onChange={(e) => set('cinema_id', e.target.value)}>
-          <option value="">Choisir le cinéma</option>{cinemas.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <button className="pill" onClick={addCinema}>+ Salle</button>
-      </div>
+      <CinemaPicker value={f.cinema_id} onChange={(id) => set('cinema_id', id)} />
       <h2>LANGUE</h2><Chips items={LANGS} value={f.language} onChange={(v) => set('language', v)} />
       <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
       <h2>OFFRE / ABONNEMENT</h2>

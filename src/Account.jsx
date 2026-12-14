@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import CinemaPicker from './CinemaPicker'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -10,7 +11,6 @@ export default function Account({ onBack }) {
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
   const load = async () => {
     setUser((await supabase.auth.getUser()).data.user)
-    setCinemas((await supabase.from('cinemas').select('id,name').order('name')).data || [])
     setSubs((await supabase.from('subscriptions').select('*').order('start_date', { ascending: false })).data || [])
   }
   useEffect(() => { load() }, [])
@@ -38,9 +38,7 @@ export default function Account({ onBack }) {
       <header><h1>MON COMPTE</h1><button className="pill" onClick={onBack}>Retour</button></header>
       <h2>E-MAIL</h2><div className="card"><b>{user.email}</b></div>
       <h2>CINÉMA HABITUEL</h2>
-      <select value={user.user_metadata?.favorite_cinema_id || ''} onChange={(e) => setFav(e.target.value)}>
-        <option value="">Aucun</option>{cinemas.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
+      <CinemaPicker value={user.user_metadata?.favorite_cinema_id || ''} onChange={(id) => setFav(id)} />
       <h2>MES ABONNEMENTS</h2>
       {subs.length === 0 && <p className="empty">Aucun abonnement déclaré.</p>}
       {subs.map((s) => (
@@ -66,6 +64,7 @@ export default function Account({ onBack }) {
       <h2>MES DONNÉES</h2>
       <button className="btn white" onClick={exportData}>Exporter mes séances</button>
       <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
     </div>
   )
 }
