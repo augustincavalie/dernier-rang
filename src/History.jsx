@@ -36,10 +36,16 @@ export default function History({ onAccount, onEdit, onReco }) {
       <header><h1>MES SÉANCES</h1><button className="pill" onClick={onAccount}>Mon compte</button></header>
       {days >= 10 ? (
         <button className="shortcut nudge-top" onClick={onReco}>
-          <div><b>Ça fait {days} jours sans cinéma</b><small>Films à l'affiche qui te correspondent →</small></div>
+          <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
+          <span className="sc-sub">Films à l'affiche qui te correspondent</span>
           {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" />)}</div>}
         </button>
-      ) : <button className="shortcut" onClick={onReco}>🎯 Pour toi : films à l'affiche selon tes goûts →</button>}
+      ) : (
+        <button className="shortcut" onClick={onReco}>
+          <span className="sc-title">POUR TOI</span>
+          <span className="sc-sub">Films à l'affiche selon tes goûts</span>
+        </button>
+      )}
       {rows.length === 0 && <p className="empty">Aucune séance pour l'instant. Appuie sur + pour ajouter la première.</p>}
       {Object.entries(groups).map(([m, list]) => (
         <section key={m}><h2>{m.toUpperCase()}</h2>
