@@ -1,12 +1,20 @@
 const T = 'https://api.themoviedb.org/3'
 const K = import.meta.env.VITE_TMDB_KEY
-const get = async (p, q = '') => (await fetch(`${T}${p}?api_key=${K}&language=fr-FR${q}`)).json()
+const get = async (p, q = '') => (await fetch(`${T}${p}?api_key=${K}&language=fr-FR${q}`, { cache: 'no-store' })).json()
 let cache = null
 
 export async function getRecos(rows) {
-  const key = rows.length + ':' + (rows[0]?.id || '')
+  const day = new Date().toISOString().slice(0, 10)
+  const key = `${day}:${rows.length}:${rows[0]?.id || ''}`
   if (cache && cache.key === key) return cache.data
-  const [np, up, gl] = await Promise.all([get('/movie/now_playing', '&region=FR'), get('/movie/upcoming', '&region=FR'), get('/genre/movie/list')])
+  const [np, up, gl] = await Promise.all([
+    Promise.all([1, 2, 3].map((p) => get('/movie/now_playing', `&region=FR&page=${p}`))),
+    Promise.all([1, 2].map((p) => get('/movie/upcoming', `&region=FR&page=${p}`))),
+    get('/genre/movie/list'),
+  ])
+  const uniq = (pages) => { const m = new Map(); pages.flatMap((x) => x.results || []).forEach((f) => m.set(f.id, f)); return [...m.values()] }
+  const nowList = uniq(np), upList = uniq(up)
+  const maxPop = Math.max(1, ...nowList.map((m) => m.popularity || 0))
   const names = Object.fromEntries((gl.genres || []).map((g) => [g.id, g.name]))
   const seen = new Set(rows.map((r) => r.tmdb_id))
   const known = rows.length >= 5
@@ -18,13 +26,14 @@ export async function getRecos(rows) {
     const gs = (m.genre_ids || []).map((i) => names[i]).filter(Boolean)
     const hit = gs.filter((g) => mine.includes(g))
     const aff = gs.reduce((s, g) => s + (w[g] || 0) / total, 0)
-    return { ...m, genres: gs, score: known ? aff + (m.vote_average || 0) / 40 : (m.popularity || 0), reason: known && hit.length ? `Dans tes genres : ${hit.join(', ')}` : null }
+    const pop = (m.popularity || 0) / maxPop
+    return { ...m, genres: gs, score: known ? aff + (m.vote_average || 0) / 40 + 0.12 * pop : (m.popularity || 0), reason: known && hit.length ? `Dans tes genres : ${hit.join(', ')}` : null }
   }
-  const pool = (np.results || []).filter((m) => !seen.has(m.id) && m.poster_path).map(dec)
+  const pool = nowList.filter((m) => !seen.has(m.id) && m.poster_path).map(dec)
   const picks = [...pool].sort((a, b) => b.score - a.score).slice(0, 6)
   const ids = new Set(picks.map((m) => m.id))
   const fresh = known ? pool.filter((m) => !ids.has(m.id) && m.vote_average >= 6 && m.genres.some((g) => !w[g])).sort((a, b) => b.vote_average - a.vote_average)[0] : null
-  const upcoming = (up.results || []).filter((m) => !seen.has(m.id) && m.poster_path).map(dec).sort((a, b) => b.score - a.score).slice(0, 4)
+  const upcoming = upList.filter((m) => !seen.has(m.id) && m.poster_path).map(dec).sort((a, b) => b.score - a.score).slice(0, 4)
   const data = { picks, upcoming, known, side: fresh ? { ...fresh, newGenre: fresh.genres.find((g) => !w[g]) } : null }
   cache = { key, data }
   return data

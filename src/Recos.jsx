@@ -33,7 +33,7 @@ export default function Recos({ onBack }) {
         <h2>À L'AFFICHE POUR TOI</h2>{data.picks.map((m) => item(m))}
         {data.side && <><h2>PAS DE CÔTÉ</h2>{item(data.side, `Un genre encore jamais vu : ${data.side.newGenre}`)}</>}
         {data.upcoming.length > 0 && <><h2>BIENTÔT AU CINÉMA</h2>{data.upcoming.map((m) => item(m))}</>}
-        <p className="small">Données de films : TMDB.</p>
+        <p className="small">Mis à jour le {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Données de films : TMDB.</p>
       </>}
       {open && (
         <Modal title={open.title} onClose={() => setOpen(null)}>

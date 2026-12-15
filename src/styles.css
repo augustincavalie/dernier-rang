@@ -71,3 +71,14 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .sc-title{font-family:Anton,sans-serif;font-size:24px;letter-spacing:.12em;color:#ffd7eb;text-shadow:0 0 14px var(--mg)}.sc-sub{color:#c9c2e6;font-size:14px;font-weight:400}
 .nudge-top{flex-direction:column;align-items:center;justify-content:center}.nudge-top .posters{justify-content:center;margin-top:8px}.nudge-top .posters img{width:56px;border-radius:8px}
 .row{padding-right:20px}.row .note{width:42px;height:42px;flex:0 0 42px;box-shadow:0 0 8px #ff2e93aa,inset 0 0 6px #ff2e9355}.row .note.none{box-shadow:none}
+.t0{--tc:#e08a4a;--glow:rgba(224,138,74,.45);--bg:rgba(224,138,74,.14)}.t1{--tc:#d6dcff;--glow:rgba(214,220,255,.4);--bg:rgba(214,220,255,.12)}.t2{--tc:#ffd447;--glow:rgba(255,212,71,.45);--bg:rgba(255,212,71,.14)}
+.fam{width:100%;display:flex;align-items:center;gap:16px;text-align:left;color:inherit;font:inherit;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px;margin-bottom:12px;cursor:pointer}
+.fam:not(.on){opacity:.7}.fam:not(.on) .emo{filter:grayscale(1);opacity:.45}
+.fam.on{border-color:var(--tc);background:linear-gradient(135deg,var(--bg),#161628 75%);box-shadow:0 0 20px var(--glow)}
+.fam .ring{width:68px;height:68px;flex:0 0 68px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--line);background:#101020}
+.fam.on .ring{border-color:var(--tc);box-shadow:0 0 14px var(--glow),inset 0 0 12px var(--glow)}.fam .emo{font-size:32px}
+.fi{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.fi b{font-size:18px}.fi small{color:var(--gr)}.fam.on .fi small:first-of-type{color:var(--tc)}
+.fam .prog{height:8px;margin:0}.fam.on .prog i{background:var(--tc);box-shadow:0 0 8px var(--glow)}
+.pips{display:flex;flex-direction:column;gap:6px}.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.pips i.on{background:var(--tc);border-color:var(--tc);box-shadow:0 0 8px var(--glow)}
+.lv{text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:4px}.lv small{color:var(--gr)}
+.lv.ok{border-color:var(--tc)}.lv.ok b{color:var(--tc)}.lv:not(.ok){opacity:.65}
