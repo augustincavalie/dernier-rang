@@ -82,3 +82,4 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .pips{display:flex;flex-direction:column;gap:6px}.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.pips i.on{background:var(--tc);border-color:var(--tc);box-shadow:0 0 8px var(--glow)}
 .lv{text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:4px}.lv small{color:var(--gr)}
 .lv.ok{border-color:var(--tc)}.lv.ok b{color:var(--tc)}.lv:not(.ok){opacity:.65}
+.seg{margin-bottom:14px}

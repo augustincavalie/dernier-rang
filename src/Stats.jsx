@@ -22,6 +22,7 @@ export default function Stats() {
   const [subs, setSubs] = useState([])
   const [open, setOpen] = useState(null)
   const [m, setM] = useState(first(new Date()))
+  const [mode, setMode] = useState('mois')
   useEffect(() => {
     supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
       const rows = data || []
@@ -41,11 +42,18 @@ export default function Stats() {
   }, [])
   if (!all) return null
   const key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`
-  const rows = all.filter((r) => r.seen_on.startsWith(key))
+  const total = mode === 'total'
+  const rows = total ? all : all.filter((r) => r.seen_on.startsWith(key))
   const n = rows.length
   const mEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0)
-  const act = subs.filter((s) => new Date(s.start_date) <= mEnd && (!s.end_date || new Date(s.end_date) >= m))
-  const subCost = act.reduce((t, s) => t + (s.period === 'an' ? Number(s.price) / 12 : Number(s.price)), 0)
+  const now = new Date()
+  const monthsOf = (s) => {
+    if (!total) return new Date(s.start_date) <= mEnd && (!s.end_date || new Date(s.end_date) >= m) ? 1 : 0
+    const a = new Date(s.start_date), e = s.end_date && new Date(s.end_date) < now ? new Date(s.end_date) : now
+    return a > e ? 0 : (e.getFullYear() - a.getFullYear()) * 12 + (e.getMonth() - a.getMonth()) + 1
+  }
+  const act = subs.filter((s) => monthsOf(s) > 0)
+  const subCost = act.reduce((t, s) => t + (s.period === 'an' ? Number(s.price) / 12 : Number(s.price)) * monthsOf(s), 0)
   const tickets = rows.reduce((s, r) => s + Number(r.price_paid || 0), 0)
   const spent = subCost + tickets
   const hours = rows.reduce((s, r) => s + (r.runtime || 0), 0) / 60
@@ -75,8 +83,8 @@ export default function Stats() {
   )
 
   const spentBody = (
-    <><List items={[['Abonnements (répartis)', fmt(subCost)], ['Billets et suppléments', fmt(tickets)], ['Total du mois', fmt(spent)], ...(n ? [['Coût par séance', fmt(spent / n)]] : [])]} />
-      {act.length > 0 && <><h2>ABONNEMENTS ACTIFS</h2><List items={act.map((s) => [s.name, `${Number(s.price).toFixed(2).replace('.', ',')} € / ${s.period === 'an' ? 'an' : 'mois'}`])} /></>}</>
+    <><List items={[['Abonnements (répartis)', fmt(subCost)], ['Billets et suppléments', fmt(tickets)], [total ? 'Total' : 'Total du mois', fmt(spent)], ...(n ? [['Coût par séance', fmt(spent / n)]] : [])]} />
+      {act.length > 0 && <><h2>{total ? 'ABONNEMENTS' : 'ABONNEMENTS ACTIFS'}</h2><List items={act.map((s) => [s.name, `${Number(s.price).toFixed(2).replace('.', ',')} € / ${s.period === 'an' ? 'an' : 'mois'}`])} /></>}</>
   )
   const noteBody = rated.length ? (
     <><Bars items={Array.from({ length: 10 }, (_, i) => [String(i + 1), rated.filter((r) => r.rating === i + 1).length]).filter(([, v]) => v > 0)} total={rated.length} color="var(--mg)" />
@@ -87,11 +95,12 @@ export default function Stats() {
   return (
     <div className="page">
       <header><h1>MES STATS</h1>
-        <div className="pill nav-m"><button onClick={() => go(-1)}>‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)}>›</button></div></header>
+        {!total && <div className="pill nav-m"><button onClick={() => go(-1)}>‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)}>›</button></div>}</header>
+      <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} onClick={() => setMode('total')}>Total</button></div>
       <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>
-      {n === 0 ? <p className="empty">Aucune séance ce mois-ci.</p> : <>
+      {n === 0 ? <p className="empty">{total ? 'Aucune séance enregistrée.' : 'Aucune séance ce mois-ci.'}</p> : <>
         <div className="grid">
-          {cap('DÉPENSÉ', fmt(spent), 'Dépenses du mois', spentBody)}
+          {cap('DÉPENSÉ', fmt(spent), (total ? 'Dépenses totales' : 'Dépenses du mois'), spentBody)}
           {cap('COÛT / SÉANCE', fmt(spent / n), 'Coût par séance', spentBody)}
           {cap('NOTE MOYENNE', avg ? avg.toFixed(1).replace('.', ',') + ' / 10' : '—', 'Tes notes', noteBody)}
           {cap('DURÉE MOYENNE', withRt.length ? Math.round(withRt.reduce((s, r) => s + r.runtime, 0) / withRt.length) + ' min' : '—', 'Durée des films',
