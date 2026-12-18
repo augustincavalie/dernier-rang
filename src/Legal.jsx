@@ -50,6 +50,8 @@ const PAGES = {
     <P>Dernière mise à jour : {UPDATED}.</P>
     <H>Le service</H>
     <P>Dernier Rang est un service gratuit, fourni tel quel, sans garantie de disponibilité continue. Il peut évoluer ou s'arrêter ; dans ce cas, tu peux exporter tes données depuis Mon compte.</P>
+    <H>Sauvegardes</H>
+    <P>Le service ne propose pas de sauvegarde automatique de tes séances. Nous te conseillons d'exporter régulièrement tes données (Mon compte, puis Mes données). En cas d'incident technique, il peut ne pas être possible de les récupérer.</P>
     <H>Ton compte</H>
     <P>Tu dois avoir au moins 15 ans, fournir une adresse e-mail valide et ne pas utiliser le compte d'une autre personne. Tu es responsable de l'exactitude de ce que tu enregistres.</P>
     <H>Règles d'usage</H>
