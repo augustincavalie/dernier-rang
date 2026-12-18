@@ -24,14 +24,26 @@ export default function AddScreening({ onClose, initial }) {
   const [subs, setSubs] = useState([])
   const [f, setF] = useState(initial ? { seen_on: initial.seen_on, seen_time: (initial.seen_time || '20:00').slice(0, 5), cinema_id: initial.cinema_id || '', language: initial.language, format: initial.format || 'Normale', subscription_id: initial.subscription_id || '', price_paid: initial.price_paid ? String(initial.price_paid) : '', with_who: initial.with_who, rating: initial.rating, notes: initial.notes || '' } : { seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
+  const [newSub, setNewSub] = useState(null)
+  const createSub = async () => {
+    const price = +String(newSub.price).replace(',', '.')
+    if (!newSub.name.trim() || newSub.price === '' || !(price >= 0)) { setNewSub({ ...newSub, err: 'Indique le nom et le tarif.' }); return }
+    const { data, error } = await supabase.from('subscriptions').insert({ name: newSub.name.trim(), price, period: newSub.period, start_date: today() }).select('id,name,start_date,end_date').single()
+    if (error) { setNewSub({ ...newSub, err: "Impossible d'enregistrer l'abonnement pour le moment." }); return }
+    setSubs((x) => [...x, data]); set('subscription_id', data.id); setNewSub(null)
+  }
 
   useEffect(() => {
     (async () => {
-      const { data: sb } = await supabase.from('subscriptions').select('id,name').order('name')
+      const { data: sb } = await supabase.from('subscriptions').select('id,name,start_date,end_date').order('name')
       setSubs(sb || [])
       if (initial) return
-      const { data: last } = await supabase.from('screenings').select('cinema_id,language,format').order('created_at', { ascending: false }).limit(1)
-      if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale' }))
+      const { data: last } = await supabase.from('screenings').select('cinema_id,language,format,subscription_id,price_paid').order('created_at', { ascending: false }).limit(1)
+      const t = today(), active = (sb || []).filter((x) => x.start_date <= t && (!x.end_date || x.end_date >= t))
+      // abonnement : celui de la dernière séance s'il est encore actif, sinon le seul abonnement actif
+      const sub = active.find((x) => x.id === last?.[0]?.subscription_id)?.id || (active.length === 1 ? active[0].id : '')
+      if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale', subscription_id: sub, price_paid: !sub && !last[0].subscription_id && +last[0].price_paid > 0 ? String(last[0].price_paid) : '' }))
+      else if (sub) setF((p) => ({ ...p, subscription_id: sub }))
       const { data: u } = await supabase.auth.getUser()
       const fav = u.user?.user_metadata?.favorite_cinema_id
       if (fav) setF((p) => ({ ...p, cinema_id: fav }))
@@ -88,8 +100,17 @@ export default function AddScreening({ onClose, initial }) {
       <h2>LANGUE</h2><Chips items={LANGS} value={f.language} onChange={(v) => set('language', v)} />
       <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
       <h2>OFFRE / ABONNEMENT</h2>
-      <select value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+      <select value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+      {!newSub && <button type="button" className="link" onClick={() => setNewSub({ name: '', price: '', period: 'mois' })}>+ Ajouter un abonnement</button>}
+      {newSub && <div className="inline-sub">
+        <input placeholder="Nom (ex. : ma carte illimitée)" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
+        <div className="two"><input inputMode="decimal" placeholder="Tarif (€)" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} />
+          <select value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div>
+        {newSub.err && <p className="err">{newSub.err}</p>}
+        <div className="two"><button type="button" className="btn out" onClick={() => setNewSub(null)}>Annuler</button><button type="button" className="btn pink" onClick={createSub}>Ajouter</button></div>
+      </div>}
       <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
+      {f.subscription_id && <p className="small left">Séance incluse dans ton abonnement ? Laisse vide. Sinon, indique seulement le supplément payé.</p>}
       <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />
       <h2>TON RETOUR</h2>
       <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
