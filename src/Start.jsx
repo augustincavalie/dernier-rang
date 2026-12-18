@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import Modal from './Modal'
+import InstallGuide, { isStandalone, installSeen } from './Install'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -13,6 +14,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
   const [open, setOpen] = useState(null)
   const [f, setF] = useState({ name: '', price: '', period: 'mois' })
   const [msg, setMsg] = useState('')
+  const [guide, setGuide] = useState(false)
   const load = async () => {
     const { data } = await supabase.auth.getUser(); setUser(data.user)
     const { data: s } = await supabase.from('subscriptions').select('id,name').order('start_date', { ascending: false }); setSubs(s || [])
@@ -43,6 +45,8 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
     [2, d2, 'Ton abonnement', d2 ? (subs[0]?.name || 'Pas d\'abonnement') : 'Carte illimitée, pass… ou aucun'],
     [3, d3, 'Ta première séance', d3 ? 'Ajoutée' : 'Ajoute le dernier film que tu as vu'],
   ]
+  const canInstall = !isStandalone() && /iPhone|iPad|Android/i.test(navigator.userAgent)
+  const instDone = installSeen(user?.created_at)
   const go = (n) => { setMsg(''); n === 3 ? onAdd() : setOpen(n) }
   return (
     <section className="start-card" aria-label="Bien démarrer">
@@ -55,7 +59,13 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
           <span className="chev">›</span>
         </button>
       ))}
+      {canInstall && <button className={'start-row opt' + (instDone ? ' ok' : '')} onClick={() => setGuide(true)}>
+        <span className="start-n">{instDone ? '✓' : '＋'}</span>
+        <span className="mtxt"><b>Ajoute l'app à ton écran d'accueil</b><small>Facultatif · pour l'ouvrir comme une vraie app</small></span>
+        <span className="chev">›</span>
+      </button>}
       <button className="link start-hide" onClick={() => setMeta({ start_hidden: true })}>Masquer cette carte</button>
+      {guide && <InstallGuide onClose={() => setGuide(false)} />}
       {open === 1 && <Modal title="CINÉMA HABITUEL" onClose={() => setOpen(null)}>
         <p className="small left">Choisis le cinéma où tu vas le plus souvent. Tu pourras en changer dans Mon compte.</p>
         <CinemaPicker value={favId} onChange={async (id) => { await setMeta({ favorite_cinema_id: id || null }); if (id) setOpen(null) }} />
