@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const MAIL = 'dernier-rang@proton.me'
 const UPDATED = '18 décembre 2026'
@@ -79,6 +79,9 @@ const PAGES = {
     <P>Polices : Anton et Poppins (licence SIL Open Font License).</P></>) },
 }
 
+export const SLUGS = { about: 'a-propos', mentions: 'mentions-legales', privacy: 'confidentialite', terms: 'conditions', cookies: 'cookies', accessibility: 'accessibilite', credits: 'credits' }
+export const PAGE_BY_SLUG = Object.fromEntries(Object.entries(SLUGS).map(([k, v]) => [v, k]))
+
 export const LEGAL_LINKS = [['about', 'À propos'], ['mentions', 'Mentions légales'], ['privacy', 'Confidentialité'], ['terms', 'Conditions'], ['cookies', 'Cookies'], ['accessibility', 'Accessibilité'], ['credits', 'Crédits']]
 
 export function LegalFooter({ onOpen }) {
@@ -94,6 +97,7 @@ export function LegalFooter({ onOpen }) {
 
 export default function Legal({ page, onBack, onOpen }) {
   const p = PAGES[page]
+  useEffect(() => { window.history.replaceState(null, '', '/' + SLUGS[page]); return () => window.history.replaceState(null, '', '/') }, [page])
   return (
     <div className="page">
       <header><h1>{p.title.toUpperCase()}</h1><button className="pill" onClick={onBack}>Retour</button></header>

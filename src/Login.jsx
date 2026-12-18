@@ -21,6 +21,7 @@ export default function Login() {
     <div className="login">
       <img className="logo-img" src="/logo-ticket.png" alt="Dernier Rang" />
       <p className="tag">Tes séances. Tes stats. Ton récap.</p>
+      <p className="small">Dernier Rang est une application gratuite pour recenser tes séances de cinéma : où, quand, avec qui et à quel prix. Tu obtiens des statistiques, des badges, des recommandations et, plus tard, un récap de ton année.</p>
       {GOOGLE_ENABLED && <><button className="btn white" onClick={google}>Continuer avec Google</button><div className="or">ou</div></>}
       {!sent ? (
         <><input type="email" placeholder="ton@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />

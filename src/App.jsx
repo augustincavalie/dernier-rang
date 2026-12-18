@@ -9,7 +9,7 @@ import Recos from './Recos'
 import Brand from './Brand'
 import Badges from './Badges'
 import Recap from './Recap'
-import Legal, { LegalFooter } from './Legal'
+import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const ICONS = {
@@ -28,11 +28,13 @@ export default function App() {
   const [view, setView] = useState(null)
   const [editing, setEditing] = useState(null)
   const [legal, setLegal] = useState(null)
+  const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
+  if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
   if (session === undefined) return null
   if (!session) return <Login />
   if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
