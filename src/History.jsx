@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import Modal from './Modal'
 import { getRecos } from './reco'
 import Start from './Start'
+import { GoalCard, GoalPicker } from './Goal'
 
 const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
@@ -11,6 +12,10 @@ const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 
 export default function History({ onAccount, onEdit, onReco, onAdd }) {
   const [startOn, setStartOn] = useState(false)
+  const [goal, setGoal] = useState(null)
+  const [goalOpen, setGoalOpen] = useState(false)
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setGoal(data.user?.user_metadata?.monthly_goal || null)) }, [])
+  const saveGoal = async (n) => { const { data } = await supabase.auth.updateUser({ data: { monthly_goal: n } }); if (data?.user) setGoal(n); setGoalOpen(false) }
   const [rows, setRows] = useState(null)
   const [open, setOpen] = useState(null)
   const [recos, setRecos] = useState(null)
@@ -57,6 +62,8 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
     <div className="page">
       <header><h1>MES SÉANCES</h1></header>
       <Start hasScreening={rows.length > 0} onAdd={onAdd} onVisible={setStartOn} />
+      {goal ? <GoalCard rows={rows} goal={goal} onOpen={() => setGoalOpen(true)} /> : rows.length > 0 && !startOn && <button className="link goal-set" onClick={() => setGoalOpen(true)}>🎯 Fixe-toi un objectif du mois (facultatif)</button>}
+      {goalOpen && <Modal title="OBJECTIF DU MOIS" onClose={() => setGoalOpen(false)}><GoalPicker value={goal} onSave={saveGoal} onClear={() => saveGoal(null)} /></Modal>}
       {days >= 10 ? (
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
