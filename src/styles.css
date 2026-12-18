@@ -103,3 +103,7 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* idée 1 : icône de compte dans la barre du haut */
 .brand{position:relative}.acct{position:absolute;right:20px;top:calc(12px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:2px solid var(--cy);background:var(--card);color:var(--cy);display:grid;place-items:center;padding:0}
+
+/* barre du bas resserrée */
+.nav{padding:7px 0 calc(7px + env(safe-area-inset-bottom))}.nav button:not(.plus){gap:1px}.nav button:not(.plus) svg{width:24px;height:24px}.nav button:not(.plus) span{font-size:11px}
+.nav .plus{width:52px;height:52px;font-size:34px;margin-top:-8px;border:4px solid #0e0e1a;box-shadow:0 0 10px #ff2e9355}
