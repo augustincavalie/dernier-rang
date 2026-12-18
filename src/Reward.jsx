@@ -16,6 +16,7 @@ export default function Reward({ onClose, onStats }) {
     <div className="tour reward" role="dialog" aria-modal="true" aria-label="Première séance enregistrée">
       <div className="tour-dim" />
       <div className="tour-card mid">
+        <img className="tour-logo" src="/logo-ticket.png" alt="Dernier Rang" />
         <div className="tour-emo">🎉</div>
         <h1>PREMIÈRE SÉANCE ENREGISTRÉE</h1>
         <p><b>{row.title}</b> ouvre ton carnet. Bravo, le plus dur est fait !</p>
