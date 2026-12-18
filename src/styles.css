@@ -123,3 +123,5 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 /* onglets : main a déjà 20px + page 20px, l'en-tête suit la même grille */
 .app .brand{padding-left:40px;padding-right:40px}.app .acct{right:40px}
 .brand img{margin-left:-4px}
+
+.btn.danger{background:none;border:2px solid #c8284a;color:#ff5d7e}.btn.danger:disabled{opacity:.4}

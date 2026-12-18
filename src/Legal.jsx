@@ -34,7 +34,7 @@ const PAGES = {
     <H>Pourquoi ? (finalités et base légale)</H>
     <P>Fournir le service : te connecter, enregistrer tes séances, calculer tes statistiques, badges et recommandations. Base légale : l'exécution du service que tu demandes.</P>
     <H>Combien de temps ?</H>
-    <P>Tant que ton compte existe. Si tu supprimes ton compte, tes données sont effacées.</P>
+    <P>Tant que ton compte existe. Tu peux le supprimer à tout moment depuis Mon compte (bouton « Supprimer mon compte ») : tes séances, abonnements, préférences et ton adresse e-mail sont alors effacés de la base de données, immédiatement. Si tu t'es connecté avec Google, l'accès accordé à Dernier Rang peut aussi être retiré depuis ton compte Google.</P>
     <H>Qui y a accès ?</H>
     <P>Tes données ne sont ni vendues ni partagées. Elles sont traitées par nos prestataires techniques : Supabase (base de données et connexion) et Vercel (hébergement du site). Si tu choisis « Continuer avec Google », Google intervient pour te connecter, selon sa propre politique de confidentialité. Pour les recommandations et les fiches de films, l'application interroge TMDB depuis ton navigateur ; TMDB, qui fournit aussi les affiches, peut alors voir ton adresse IP et la recherche effectuée, mais pas ton compte. Les polices d'écriture sont hébergées sur le site : aucune n'est chargée depuis un service tiers.</P>
     <H>Transferts hors Union européenne</H>

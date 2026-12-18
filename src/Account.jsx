@@ -23,6 +23,10 @@ export default function Account({ onBack }) {
   const [subs, setSubs] = useState([])
   const [legal, setLegal] = useState(false)
   const [help, setHelp] = useState(false)
+  const [del, setDel] = useState(false)
+  const [sure, setSure] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [delErr, setDelErr] = useState('')
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
   const load = async () => {
     setUser((await supabase.auth.getUser()).data.user)
@@ -39,6 +43,12 @@ export default function Account({ onBack }) {
     if (!window.confirm('Supprimer cet abonnement ?')) return
     const { error } = await supabase.from('subscriptions').delete().eq('id', id)
     error ? window.alert('Cet abonnement est utilisé par des séances : impossible de le supprimer.') : load()
+  }
+  const deleteAccount = async () => {
+    setBusy(true); setDelErr('')
+    const { error } = await supabase.rpc('delete_my_account')
+    if (error) { console.error(error); setDelErr(`La suppression n'a pas pu être faite. Écris-nous à ${CONTACT} et nous la ferons pour toi.`); setBusy(false); return }
+    await supabase.auth.signOut({ scope: 'local' })
   }
   const exportCsv = async () => {
     const { data } = await supabase.from('screenings').select('*, cinemas(name), subscriptions(name)').order('seen_on')
@@ -93,7 +103,20 @@ export default function Account({ onBack }) {
       <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
       <button className="btn out" onClick={exportData}>Exporter en JSON</button>
       <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <button className="btn danger" onClick={() => { setDel(true); setSure(''); setDelErr('') }}>Supprimer mon compte</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
+      {del && (
+        <Modal title="Supprimer mon compte" onClose={() => !busy && setDel(false)}>
+          <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement :</p>
+          <p className="lg">• toutes tes séances, notes et notes écrites ;<br />• tes abonnements et ton cinéma habituel ;<br />• ton compte et ton adresse e-mail.</p>
+          <p className="lg">Pense à exporter tes séances avant (bouton « Exporter » plus haut). Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
+          <p className="lg">Pour confirmer, écris <b>SUPPRIMER</b> :</p>
+          <input value={sure} onChange={(e) => setSure(e.target.value)} placeholder="SUPPRIMER" autoCapitalize="characters" />
+          {delErr && <p className="err">{delErr}</p>}
+          <button className="btn danger" disabled={sure.trim().toUpperCase() !== 'SUPPRIMER' || busy} onClick={deleteAccount}>{busy ? 'SUPPRESSION…' : 'SUPPRIMER DÉFINITIVEMENT'}</button>
+          <button className="btn out" disabled={busy} onClick={() => setDel(false)}>Annuler</button>
+        </Modal>
+      )}
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
     </div>
   )
