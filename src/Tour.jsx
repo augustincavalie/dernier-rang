@@ -1,0 +1,49 @@
+import { useLayoutEffect, useState } from 'react'
+
+// Petit tutoriel à la première ouverture : écrans « comme dans un jeu », on peut passer à tout moment.
+const KEY = 'dr-tour-done'
+export const tourSeen = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
+const markSeen = () => { try { localStorage.setItem(KEY, '1') } catch { /* ignoré */ } }
+
+const STEPS = [
+  { tab: 'seances', emoji: '🎬', title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
+  { tab: 'seances', target: '.nav .plus', title: 'Ajoute une séance', text: "Après chaque film, appuie sur ce bouton : cherche le film, mets une note, choisis le cinéma et le prix. Ça prend quelques secondes." },
+  { tab: 'stats', target: '.nav button:nth-child(2)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
+  { tab: 'badges', target: '.nav button:nth-child(4)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
+  { tab: 'recap', target: '.nav button:nth-child(5)', title: 'Ton récap', text: "À la fin de l'année, un énorme récap de ton année ciné t'attend ici." },
+]
+
+export default function Tour({ onTab, onClose }) {
+  const [i, setI] = useState(0)
+  const [rect, setRect] = useState(null)
+  const s = STEPS[i], last = i === STEPS.length - 1
+  const finish = () => { markSeen(); onTab('seances'); onClose() }
+  useLayoutEffect(() => {
+    onTab(s.tab)
+    const measure = () => {
+      const el = s.target && document.querySelector(s.target)
+      if (!el) return setRect(null)
+      const r = el.getBoundingClientRect(); setRect({ x: r.left, y: r.top, w: r.width, h: r.height })
+    }
+    measure(); const t = setTimeout(measure, 60)
+    window.addEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pad = s.target === '.nav .plus' ? 8 : 4
+  return (
+    <div className="tour" role="dialog" aria-modal="true" aria-label="Tutoriel">
+      {rect ? <div className="tour-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: rect.h + 2 * pad, borderRadius: s.target === '.nav .plus' ? '50%' : 18 }} /> : <div className="tour-dim" />}
+      <div className={'tour-card' + (rect ? '' : ' mid')}>
+        <button className="link tour-skip" onClick={finish}>Passer le tutoriel</button>
+        {s.emoji && <div className="tour-emo">{s.emoji}</div>}
+        <h1>{s.title}</h1>
+        <p>{s.text}</p>
+        <div className="tour-dots" aria-hidden="true">{STEPS.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
+        <div className="tour-btns">
+          {i > 0 && <button className="btn out" onClick={() => setI(i - 1)}>Retour</button>}
+          <button className="btn pink" onClick={() => last ? finish() : setI(i + 1)}>{last ? "C'est parti !" : 'Suivant'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}

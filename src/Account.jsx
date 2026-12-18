@@ -155,6 +155,7 @@ export default function Account({ onBack }) {
   else if (page === 'help') content = sub('AIDE', <>
     <button className="btn pink" onClick={() => setInstall(true)}>Installer l'app sur l'écran d'accueil</button>
     <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
+    <button className="btn out" onClick={() => window.dispatchEvent(new Event('dr-tour'))}>Revoir le tutoriel</button>
     <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
   </>)
   else content = (

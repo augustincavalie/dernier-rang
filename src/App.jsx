@@ -8,6 +8,7 @@ import Account from './Account'
 import Recos from './Recos'
 import Brand from './Brand'
 import InstallGuide, { isStandalone, installSeen } from './Install'
+import Tour, { tourSeen } from './Tour'
 import Badges from './Badges'
 import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
@@ -30,6 +31,8 @@ export default function App() {
   const [editing, setEditing] = useState(null)
   const [legal, setLegal] = useState(null)
   const [install, setInstall] = useState(false)
+  const [tour, setTour] = useState(false)
+  const tourEligible = (created) => !tourSeen() && created && Date.now() - new Date(created).getTime() < 14 * 864e5
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -39,7 +42,12 @@ export default function App() {
   useEffect(() => {
     const created = session?.user?.created_at
     if (created && !isStandalone() && !installSeen() && Date.now() - new Date(created).getTime() < 7 * 864e5) setInstall(true)
+    else if (tourEligible(created)) setTour(true)
   }, [session])
+  useEffect(() => { // « Revoir le tutoriel » depuis Mon compte
+    const f = () => { setView(null); setTab('seances'); setTour(true) }
+    window.addEventListener('dr-tour', f); return () => window.removeEventListener('dr-tour', f)
+  }, [])
   if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
   if (session === undefined) return null
   if (!session) return <Login />
@@ -50,7 +58,8 @@ export default function App() {
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} /></>
   return (
     <div className="app">
-      {install && <InstallGuide first onClose={() => setInstall(false)} />}
+      {install && <InstallGuide first onClose={() => { setInstall(false); if (tourEligible(session?.user?.created_at)) setTour(true) }} />}
+      {tour && !install && <Tour onTab={setTab} onClose={() => setTour(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} />}
