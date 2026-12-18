@@ -3,7 +3,6 @@ import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
-import { GoalPicker } from './Goal'
 import InstallGuide, { isStandalone } from './Install'
 import { pushSupported, enablePush, disablePush, updatePrefs, loadPrefs } from './push'
 
@@ -106,10 +105,7 @@ export default function Account({ onBack }) {
   const DOWN = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
   const subSummary = subs.length === 0 ? 'Aucun abonnement' : `${subs[0].name} · ${Number(subs[0].price).toFixed(2).replace('.', ',')} € / ${subs[0].period === 'an' ? 'an' : 'mois'}${subs.length > 1 ? ` (+${subs.length - 1})` : ''}`
   let content
-  const goalNow = user?.user_metadata?.monthly_goal || null
-  const saveGoal = async (n) => { const { data } = await supabase.auth.updateUser({ data: { monthly_goal: n } }); if (data?.user) setUser(data.user); setPage(null) }
-  if (page === 'goal') content = sub('OBJECTIF DU MOIS', <GoalPicker value={goalNow} onSave={saveGoal} onClear={() => saveGoal(null)} />)
-  else if (page === 'cinema') content = sub('CINÉMA HABITUEL', <>
+  if (page === 'cinema') content = sub('CINÉMA HABITUEL', <>
     <p className="small left">Il sera proposé par défaut quand tu ajoutes une séance.</p>
     <CinemaPicker value={favId} onChange={(id) => setFav(id)} />
   </>)
@@ -173,7 +169,6 @@ export default function Account({ onBack }) {
       <div className="mrows">
         {row('#7828e6', PLAY, 'Cinéma habituel', favName || 'Pas encore choisi', () => setPage('cinema'))}
         {row('#ff2e93', '€', 'Abonnements', subSummary, () => setPage('subs'))}
-        {row('#7c5cff', '◎', 'Objectif du mois', goalNow ? `${goalNow} séances par mois` : 'Facultatif', () => setPage('goal'))}
         {row('#19a0c8', DOWN, 'Mes données', 'Export CSV, JSON', () => setPage('data'))}
         {row('#2fb36b', '♪', 'Notifications', 'Récap du mois, rappels', () => setPage('notif'))}
         {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => setPage('help'))}

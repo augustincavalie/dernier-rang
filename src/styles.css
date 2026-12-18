@@ -203,12 +203,3 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .ex-demo{position:relative;opacity:.4;pointer-events:none;filter:saturate(.7)}.ex-demo .grid{margin:12px 0}
 .ex-tag{position:absolute;top:-10px;right:0;z-index:2;background:var(--mg);color:#fff;font-size:11px;font-weight:700;letter-spacing:.15em;border-radius:10px;padding:2px 10px}
 .next-badge{background:linear-gradient(135deg,#2a1346,#14142c);border:2px solid var(--mg);border-radius:20px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 18px #ff2e9330}.next-badge small{color:var(--gr);font-size:12px}.next-badge small:first-child{letter-spacing:.15em;color:var(--mg);font-weight:600}.next-badge b{font-size:17px}.next-badge .prog{margin:4px 0;height:10px}
-/* Objectif du mois */
-.goal-card{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(135deg,#1c1740,#14142c);border:2px solid var(--cy);border-radius:22px;padding:12px 14px;margin-bottom:16px;color:var(--tx)}
-.goal-card.done{background:linear-gradient(135deg,#124a58,#14142c);box-shadow:0 0 22px #19e3ff40}
-.goal-txt{display:flex;flex-direction:column;gap:2px}.goal-txt small{color:var(--cy);letter-spacing:.15em;font-size:11px;font-weight:600}.goal-txt b{font-size:17px}.goal-txt em{font-style:normal;color:var(--gr);font-size:13px}
-.goal-set{display:block;margin:0 auto 14px;font-size:13px;color:var(--gr)}
-.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.goal-opt{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 6px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:2px}
-.goal-opt b{font-family:Anton,sans-serif;font-weight:400;font-size:44px;line-height:1.1}.goal-opt small{color:var(--gr);font-size:12px}.goal-opt span{color:var(--cy);font-weight:700;font-size:13px}
-.goal-opt.on{border-color:var(--mg);background:#3c1434}.goal-opt.on span{color:var(--mg)}.goal-clear{display:block;margin:6px auto;color:var(--gr);font-size:13px}
