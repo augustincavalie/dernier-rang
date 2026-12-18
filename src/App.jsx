@@ -9,6 +9,7 @@ import Recos from './Recos'
 import Brand from './Brand'
 import Badges from './Badges'
 import Recap from './Recap'
+import Legal, { LegalFooter } from './Legal'
 
 const TABS = [['seances', 'Séances'], ['stats', 'Stats'], ['add', ''], ['badges', 'Badges'], ['recap', 'Récap']]
 
@@ -19,6 +20,7 @@ export default function App() {
   const [version, setVersion] = useState(0)
   const [view, setView] = useState(null)
   const [editing, setEditing] = useState(null)
+  const [legal, setLegal] = useState(null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
@@ -26,6 +28,7 @@ export default function App() {
   }, [])
   if (session === undefined) return null
   if (!session) return <Login />
+  if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
   if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
   if (view === 'reco') return <><Brand /><Recos onBack={() => setView(null)} /></>
   if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
@@ -38,6 +41,7 @@ export default function App() {
         {tab === 'stats' && <Stats key={version} />}
         {tab === 'badges' && <Badges key={version} />}
         {tab === 'recap' && <Recap />}
+        <LegalFooter onOpen={setLegal} />
       </main>
       <nav className="nav">
         {TABS.map(([id, label]) => id === 'add'
