@@ -3,7 +3,8 @@ import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
-import InstallGuide from './Install'
+import InstallGuide, { isStandalone } from './Install'
+import { pushSupported, enablePush, disablePush, updatePrefs, loadPrefs } from './push'
 
 const CONTACT = 'contact@dernier-rang.fr'
 const csvCell = (v) => { const s = Array.isArray(v) ? v.join(', ') : v ?? ''; return `"${String(s).replace(/"/g, '""')}"` }
@@ -28,6 +29,17 @@ export default function Account({ onBack }) {
   const [help, setHelp] = useState(false)
   const [install, setInstall] = useState(false)
   const [del, setDel] = useState(0)
+  const [pp, setPp] = useState(null) // null = chargement, false = désactivées, objet = réglages
+  const [pmsg, setPmsg] = useState('')
+  useEffect(() => { if (page === 'notif' && pushSupported()) loadPrefs().then((r) => setPp(r || false)) }, [page])
+  const togglePush = async () => {
+    setPmsg('')
+    if (pp) { await disablePush(); setPp(false); return }
+    const r = await enablePush({ inactivity: true, recap: true })
+    if (r.ok) setPp({ inactivity: true, recap: true })
+    else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l'app. Autorise-les dans les réglages de ton téléphone, puis réessaie." : "Impossible d'activer les notifications pour l'instant. Réessaie plus tard.")
+  }
+  const setPref = async (k, v) => { const n = { ...pp, [k]: v }; setPp(n); await updatePrefs(n) }
   const [busy, setBusy] = useState(false)
   const [delErr, setDelErr] = useState('')
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
@@ -126,6 +138,20 @@ export default function Account({ onBack }) {
     <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
     <button className="btn out" onClick={exportData}>Exporter en JSON</button>
   </>)
+  else if (page === 'notif') content = sub('NOTIFICATIONS', <>
+    <p className="small left">Une notification par semaine au maximum, jamais de pub. Désactivées par défaut.</p>
+    {!pushSupported() ? (
+      <p className="lg">{/iPhone|iPad/i.test(navigator.userAgent) && !isStandalone() ? "Sur iPhone, ajoute d'abord Dernier Rang à ton écran d'accueil, puis rouvre l'app depuis l'icône pour activer les notifications." : "Ton navigateur ne permet pas les notifications."}</p>
+    ) : (<>
+      <button className={'btn ' + (pp ? 'out' : 'pink')} onClick={togglePush} disabled={pp === null}>{pp ? 'DÉSACTIVER SUR CET APPAREIL' : 'ACTIVER SUR CET APPAREIL'}</button>
+      {pmsg && <p className="small left">{pmsg}</p>}
+      {pp && <div className="chips">
+        <button type="button" className={'chip' + (pp.recap ? ' on' : '')} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
+        <button type="button" className={'chip' + (pp.inactivity ? ' on' : '')} onClick={() => setPref('inactivity', !pp.inactivity)}>Rappel après 10 jours sans séance</button>
+      </div>}
+    </>)}
+    {!pushSupported() && !isStandalone() && /iPhone|iPad/i.test(navigator.userAgent) && <button className="btn pink" onClick={() => setInstall(true)}>Voir comment installer l'app</button>}
+  </>)
   else if (page === 'help') content = sub('AIDE', <>
     <button className="btn pink" onClick={() => setInstall(true)}>Installer l'app sur l'écran d'accueil</button>
     <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
@@ -142,6 +168,7 @@ export default function Account({ onBack }) {
         {row('#7828e6', PLAY, 'Cinéma habituel', favName || 'Pas encore choisi', () => setPage('cinema'))}
         {row('#ff2e93', '€', 'Abonnements', subSummary, () => setPage('subs'))}
         {row('#19a0c8', DOWN, 'Mes données', 'Export CSV, JSON', () => setPage('data'))}
+        {row('#2fb36b', '♪', 'Notifications', 'Récap du mois, rappels', () => setPage('notif'))}
         {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => setPage('help'))}
         {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => setLegal(true))}
       </div>
