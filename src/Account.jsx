@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
+import { LegalHome } from './Legal'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -8,6 +9,7 @@ export default function Account({ onBack }) {
   const [user, setUser] = useState(null)
   const [cinemas, setCinemas] = useState([])
   const [subs, setSubs] = useState([])
+  const [legal, setLegal] = useState(false)
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
   const load = async () => {
     setUser((await supabase.auth.getUser()).data.user)
@@ -32,6 +34,7 @@ export default function Account({ onBack }) {
     a.download = 'mes-seances.json'; a.click()
   }
   if (!user) return null
+  if (legal) return <LegalHome onBack={() => setLegal(false)} />
   const fmt = (d) => new Date(d).toLocaleDateString('fr-FR')
   return (
     <div className="page">
@@ -64,6 +67,7 @@ export default function Account({ onBack }) {
       <h2>MES DONNÉES</h2>
       <button className="btn white" onClick={exportData}>Exporter mes séances</button>
       <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <button className="btn out" onClick={() => setLegal(true)}>Informations légales</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
     </div>
   )
