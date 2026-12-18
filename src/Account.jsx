@@ -85,14 +85,14 @@ export default function Account({ onBack }) {
         <button className="btn pink" onClick={addSub}>AJOUTER L'ABONNEMENT</button>
         <small>L'abonnement est réparti sur sa période dans tes stats de dépenses.</small>
       </div>
-      <h2>MES DONNÉES</h2>
-      <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
-      <button className="btn out" onClick={exportData}>Exporter en JSON</button>
-      <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
       <h2>AIDE</h2>
       <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
       <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
       <button className="btn out" onClick={() => setLegal(true)}>Informations légales</button>
+      <h2>MES DONNÉES</h2>
+      <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
+      <button className="btn out" onClick={exportData}>Exporter en JSON</button>
+      <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
     </div>
