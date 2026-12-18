@@ -9,6 +9,7 @@ const friendly = (m = '') => /rate|limit|too many/i.test(m) ? 'Trop de tentative
 
 export default function Login() {
   const [legal, setLegal] = useState(null)
+  const [age, setAge] = useState(false)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
@@ -22,10 +23,10 @@ export default function Login() {
       <img className="logo-img" src="/logo-ticket.png" alt="Dernier Rang" />
       <p className="tag">Tes séances. Tes stats. Ton récap.</p>
       <p className="small">Dernier Rang est une application gratuite pour recenser tes séances de cinéma : où, quand, avec qui et à quel prix. Tu obtiens des statistiques, des badges, des recommandations et, plus tard, un récap de ton année.</p>
-      {GOOGLE_ENABLED && <><button className="btn white" onClick={google}>Continuer avec Google</button><div className="or">ou</div></>}
+      {GOOGLE_ENABLED && <><button className="btn white" onClick={google} disabled={!age}>Continuer avec Google</button><div className="or">ou</div></>}
       {!sent ? (
         <><input type="email" placeholder="ton@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn pink" onClick={send} disabled={!email}>Recevoir mon lien de connexion</button></>
+          <button className="btn pink" onClick={send} disabled={!email || !age}>Recevoir mon lien de connexion</button></>
       ) : (
         <><p>Un e-mail t'a été envoyé. Ouvre-le et clique sur le lien pour te connecter.</p>
           <p className="small">Si ton e-mail contient un code à la place, saisis-le ici :</p>
@@ -34,7 +35,7 @@ export default function Login() {
           <button className="link" onClick={() => { setSent(false); setMsg('') }}>Changer d'adresse e-mail</button></>
       )}
       {msg && <p className="err">{msg}</p>}
-      <p className="small">En continuant, tu confirmes avoir 15 ans ou plus et accepter les <button className="link" onClick={() => setLegal('terms')}>conditions</button> et la <button className="link" onClick={() => setLegal('privacy')}>politique de confidentialité</button>.</p>
+      <label className="agree"><input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} /><span>J'ai 15 ans ou plus et j'accepte les <button className="link" onClick={() => setLegal('terms')}>conditions</button> et la <button className="link" onClick={() => setLegal('privacy')}>politique de confidentialité</button>.</span></label>
       <p className="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <LegalFooter onOpen={setLegal} />
     </div>
