@@ -7,7 +7,6 @@ import AddScreening from './AddScreening'
 import Account from './Account'
 import Recos from './Recos'
 import Brand from './Brand'
-import InstallGuide, { isStandalone, installSeen } from './Install'
 import Tour, { tourSeen } from './Tour'
 import Reward from './Reward'
 import { setFlagUser, isAfterLaunch } from './flags'
@@ -32,7 +31,6 @@ export default function App() {
   const [view, setView] = useState(null)
   const [editing, setEditing] = useState(null)
   const [legal, setLegal] = useState(null)
-  const [install, setInstall] = useState(false)
   const [tour, setTour] = useState(false)
   const [reward, setReward] = useState(false)
   const tourEligible = (created) => !tourSeen() && isAfterLaunch(created) && Date.now() - new Date(created).getTime() < 14 * 864e5
@@ -45,8 +43,7 @@ export default function App() {
   useEffect(() => {
     const created = session?.user?.created_at
     setFlagUser(session?.user?.id)
-    if (created && !isStandalone() && !installSeen(created) && Date.now() - new Date(created).getTime() < 7 * 864e5) setInstall(true)
-    else if (tourEligible(created)) setTour(true)
+    if (tourEligible(created)) setTour(true)
   }, [session])
   useEffect(() => { // « Revoir le tutoriel » depuis Mon compte
     const f = () => { setView(null); setTab('seances'); setTour(true) }
@@ -62,9 +59,8 @@ export default function App() {
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
   return (
     <div className="app">
-      {install && <InstallGuide first onClose={() => { setInstall(false); if (tourEligible(session?.user?.created_at)) setTour(true) }} />}
       {reward && <Reward onClose={() => setReward(false)} onStats={() => { setReward(false); setTab('stats') }} />}
-      {tour && !install && <Tour onTab={setTab} onClose={() => setTour(false)} />}
+      {tour && <Tour onTab={setTab} onClose={() => setTour(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} onAdd={() => setAdding(true)} />}

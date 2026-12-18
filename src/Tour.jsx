@@ -7,12 +7,11 @@ export const tourSeen = () => flagGet(KEY)
 const markSeen = () => flagSet(KEY)
 
 const STEPS = [
-  { tab: 'seances', emoji: '🎬', title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
-  { tab: 'seances', target: '.nav .plus', title: 'Ajoute une séance', text: "Après chaque film, appuie sur ce bouton : cherche le film, mets une note, choisis le cinéma et le prix. Ça prend quelques secondes." },
+  { tab: 'seances', emoji: '🎬', title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
   { tab: 'stats', target: '.nav button:nth-child(2)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
   { tab: 'badges', target: '.nav button:nth-child(4)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
   { tab: 'recap', target: '.nav button:nth-child(5)', title: 'Ton récap', text: "À la fin de l'année, un énorme récap de ton année ciné t'attend ici." },
-  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Complète ton profil', text: "Choisis ton cinéma habituel et ton abonnement en 2 touches : ils seront proposés à chaque séance, et tes stats seront plus justes." },
+  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, ta première séance, et l'ajout à ton écran d'accueil. Une étape à la fois, à ton rythme." },
 ]
 
 export default function Tour({ onTab, onClose }) {
@@ -35,10 +34,11 @@ export default function Tour({ onTab, onClose }) {
     return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('resize', measure) }
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   const pad = s.target === '.nav .plus' ? 8 : 4
+  const low = !!rect && rect.y < window.innerHeight / 2 && rect.y + rect.h + 330 > window.innerHeight
   return (
     <div className="tour" role="dialog" aria-modal="true" aria-label="Tutoriel">
-      {rect ? <div className="tour-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: rect.h + 2 * pad, borderRadius: s.target === '.nav .plus' ? '50%' : 18 }} /> : <div className="tour-dim" />}
-      <div className={'tour-card' + (rect ? '' : ' mid')} style={rect && rect.y < window.innerHeight / 2 ? { top: rect.y + rect.h + pad + 18 } : undefined}>
+      {rect ? <div className="tour-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: (low ? Math.max(120, window.innerHeight - 330 - rect.y) : rect.h) + 2 * pad, borderRadius: s.target === '.nav .plus' ? '50%' : 18 }} /> : <div className="tour-dim" />}
+      <div className={'tour-card' + (rect ? '' : ' mid')} style={rect && low ? { top: 'auto', bottom: 'calc(12px + env(safe-area-inset-bottom))' } : rect && rect.y < window.innerHeight / 2 ? { top: rect.y + rect.h + pad + 18 } : undefined}>
         <button className="link tour-skip" onClick={finish}>Passer le tutoriel</button>
         {s.emoji && <div className="tour-emo">{s.emoji}</div>}
         <h1>{s.title}</h1>
