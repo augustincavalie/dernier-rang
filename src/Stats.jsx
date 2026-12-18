@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Modal from './Modal'
+import { makeStory, shareStory } from './storyImage'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
 const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
@@ -23,6 +24,7 @@ export default function Stats() {
   const [open, setOpen] = useState(null)
   const [m, setM] = useState(first(new Date()))
   const [mode, setMode] = useState('mois')
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
       const rows = data || []
@@ -73,6 +75,22 @@ export default function Stats() {
   const max = Math.max(1, ...days)
   const isNow = first(new Date()).getTime() === m.getTime()
   const go = (d) => setM(new Date(m.getFullYear(), m.getMonth() + d, 1))
+  const hm = (mins) => `${Math.floor(mins / 60)} h ${String(Math.round(mins % 60)).padStart(2, '0')}`
+  const createStory = async () => {
+    setBusy(true)
+    try {
+      const blob = await makeStory({
+        monthLabel: m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), n,
+        hoursText: hm(hours * 60), spent: fmt(spent), perSession: fmt(spent / n),
+        avg: avg ? avg.toFixed(1).replace('.', ',') + ' / 10' : '—',
+        avgRuntime: withRt.length ? hm(withRt.reduce((s, r) => s + r.runtime, 0) / withRt.length) : '—',
+        topCinema: top(cinemas), topCountry: top(countries),
+        genres: genres.map(([g, v]) => [g, Math.round((v / n) * 100)]), days,
+      })
+      await shareStory(blob, `dernier-rang-${key}.png`)
+    } catch (e) { console.error(e); window.alert("Impossible de créer l'image pour le moment.") }
+    setBusy(false)
+  }
   const cnt = (v) => `${v} séance${v > 1 ? 's' : ''}`
 
   const cap = (label, value, title, body) => <button key={label} className="card cap" onClick={() => setOpen({ title, body })}><small>{label}</small><b>{value}</b></button>
@@ -116,6 +134,7 @@ export default function Stats() {
         {panel('Types de séance', formats, 'var(--cy)')}
         {panel('VF / VO', langs, 'var(--mg)')}
         {panel('Avec qui', who, 'var(--cy)')}
+        {!total && !isNow && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : "CRÉER L'IMAGE DU MOIS"}</button>}
       </>}
       {open && <Modal title={open.title} onClose={() => setOpen(null)}>{open.body}</Modal>}
     </div>
