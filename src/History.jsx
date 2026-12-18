@@ -46,7 +46,14 @@ export default function History({ onAccount, onEdit, onReco }) {
           <span className="sc-sub">Films à l'affiche selon tes goûts</span>
         </button>
       )}
-      {rows.length === 0 && <p className="empty">Aucune séance pour l'instant. Appuie sur + pour ajouter la première.</p>}
+      {rows.length === 0 && (
+        <div className="welcome">
+          <div className="w-ico">🎟️</div>
+          <h2>TON CARNET EST VIDE</h2>
+          <p>Ajoute ta première séance avec le bouton +</p>
+          <div className="w-arrow" aria-hidden="true">↓</div>
+        </div>
+      )}
       {Object.entries(groups).map(([m, list]) => (
         <section key={m}><h2>{m.toUpperCase()}</h2>
           {list.map((r) => (

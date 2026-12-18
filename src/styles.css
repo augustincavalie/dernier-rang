@@ -94,3 +94,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* idée 4a : icônes barre du bas */
 .nav button:not(.plus){display:flex;flex-direction:column;align-items:center;gap:3px}.nav button:not(.plus) span{font-size:12px}
+
+/* idée 4b : accueil nouvel utilisateur */
+.welcome{text-align:center;padding:40px 10px 20px}.welcome .w-ico{font-size:56px}.welcome h2{font-family:Anton,sans-serif;font-weight:400;letter-spacing:.03em;font-size:30px;color:#fff;margin:12px 0 6px}.welcome p{color:var(--gr);margin:0}.w-arrow{font-size:46px;color:var(--mg);margin-top:26px;animation:wbounce 1.4s ease-in-out infinite}@keyframes wbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
