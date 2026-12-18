@@ -4,7 +4,7 @@ const get = async (p, q = '') => (await fetch(`${T}${p}?api_key=${K}&language=fr
 let cache = null
 
 export async function getRecos(rows) {
-  const day = new Date().toISOString().slice(0, 10)
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) // AAAA-MM-JJ, heure de Paris
   const key = `${day}:${rows.length}:${rows[0]?.id || ''}`
   if (cache && cache.key === key) return cache.data
   const [np, up, gl] = await Promise.all([
@@ -13,7 +13,11 @@ export async function getRecos(rows) {
     get('/genre/movie/list'),
   ])
   const uniq = (pages) => { const m = new Map(); pages.flatMap((x) => x.results || []).forEach((f) => m.set(f.id, f)); return [...m.values()] }
-  const nowList = uniq(np), upList = uniq(up)
+  const nowAll = uniq(np), upAll = uniq(up)
+  const released = (m) => !!m.release_date && m.release_date <= day       // déjà sorti
+  const comingUp = (m) => !!m.release_date && m.release_date > day        // pas encore sorti
+  const nowList = nowAll.filter(released)
+  const upList = uniq([{ results: upAll.filter(comingUp) }, { results: nowAll.filter(comingUp) }]) // avant-premières de l'affiche incluses
   const maxPop = Math.max(1, ...nowList.map((m) => m.popularity || 0))
   const names = Object.fromEntries((gl.genres || []).map((g) => [g.id, g.name]))
   const seen = new Set(rows.map((r) => r.tmdb_id))
@@ -33,7 +37,7 @@ export async function getRecos(rows) {
   const picks = [...pool].sort((a, b) => b.score - a.score).slice(0, 6)
   const ids = new Set(picks.map((m) => m.id))
   const fresh = known ? pool.filter((m) => !ids.has(m.id) && m.vote_average >= 6 && m.genres.some((g) => !w[g])).sort((a, b) => b.vote_average - a.vote_average)[0] : null
-  const upcoming = upList.filter((m) => !seen.has(m.id) && m.poster_path).map(dec).sort((a, b) => b.score - a.score).slice(0, 4)
+  const upcoming = upList.filter((m) => !seen.has(m.id) && m.poster_path && !nowList.some((n) => n.id === m.id)).map(dec).sort((a, b) => b.score - a.score).slice(0, 4)
   const data = { picks, upcoming, known, side: fresh ? { ...fresh, newGenre: fresh.genres.find((g) => !w[g]) } : null }
   cache = { key, data }
   return data
