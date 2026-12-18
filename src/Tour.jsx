@@ -11,7 +11,7 @@ const STEPS = [
   { tab: 'stats', target: '.nav button:nth-child(2)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
   { tab: 'badges', target: '.nav button:nth-child(4)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
   { tab: 'recap', target: '.nav button:nth-child(5)', title: 'Ton récap', text: "À la fin de l'année, un énorme récap de ton année ciné t'attend ici." },
-  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, ta première séance, et l'ajout à ton écran d'accueil. Une étape à la fois, à ton rythme." },
+  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, l'écran d'accueil et les notifications. Ensuite, tu ajoutes ta première séance quand tu veux." },
 ]
 
 export default function Tour({ onTab, onClose }) {
