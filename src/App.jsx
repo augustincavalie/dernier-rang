@@ -50,7 +50,7 @@ export default function App() {
     window.addEventListener('dr-tour', f); return () => window.removeEventListener('dr-tour', f)
   }, [])
   if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
-  if (session === undefined) return null
+  if (session === undefined) return <div className="splash"><img src="/logo-ticket.png" alt="Dernier Rang" width="260" height="115" /></div>
   if (!session) return <Login />
   if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
   if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>

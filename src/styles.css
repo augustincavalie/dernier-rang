@@ -207,3 +207,4 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .start-card.fin .start-fin{margin:6px 0 14px;line-height:1.5;color:var(--tx)}
 .tour-logo{display:block;width:min(240px,70%);height:auto;margin:6px auto 10px}
 .tour-logo{mix-blend-mode:lighten}
+.splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}.splash img{width:min(260px,66vw);height:auto;animation:spl 1.6s ease-in-out infinite}@keyframes spl{0%,100%{opacity:.75;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.splash img{animation:none}}.reward .tour-logo{width:min(180px,55%);margin:0 auto 4px}.reward .tour-emo{font-size:34px}
