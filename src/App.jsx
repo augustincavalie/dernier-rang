@@ -36,7 +36,13 @@ export default function App() {
   const tourEligible = (created) => !tourSeen() && isAfterLaunch(created) && Date.now() - new Date(created).getTime() < 14 * 864e5
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) { // session révoquée côté serveur (ex. déconnexion ailleurs) : on repart proprement sur l'écran de connexion
+        const { error } = await supabase.auth.getUser()
+        if (error && [400, 401, 403].includes(error.status)) { await supabase.auth.signOut({ scope: 'local' }); return setSession(null) }
+      }
+      setSession(data.session)
+    })
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
