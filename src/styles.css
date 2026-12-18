@@ -107,3 +107,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 /* barre du bas resserrée */
 .nav{padding:7px 0 calc(7px + env(safe-area-inset-bottom))}.nav button:not(.plus){gap:1px}.nav button:not(.plus) svg{width:24px;height:24px}.nav button:not(.plus) span{font-size:11px}
 .nav .plus{width:52px;height:52px;font-size:34px;margin-top:-8px;border:4px solid #0e0e1a;box-shadow:0 0 10px #ff2e9355}
+
+/* compte : aide et contact */
+.btn.contact{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.card small{display:block;color:var(--gr);margin-top:4px}
