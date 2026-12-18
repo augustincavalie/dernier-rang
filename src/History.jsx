@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import Modal from './Modal'
 import { getRecos } from './reco'
+import Start from './Start'
 
 const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
 const country = (c) => { try { return region.of(c) } catch { return c } }
 const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 
-export default function History({ onAccount, onEdit, onReco }) {
+export default function History({ onAccount, onEdit, onReco, onAdd }) {
+  const [startOn, setStartOn] = useState(false)
   const [rows, setRows] = useState(null)
   const [open, setOpen] = useState(null)
   const [recos, setRecos] = useState(null)
@@ -54,6 +56,7 @@ export default function History({ onAccount, onEdit, onReco }) {
   return (
     <div className="page">
       <header><h1>MES SÉANCES</h1></header>
+      <Start hasScreening={rows.length > 0} onAdd={onAdd} onVisible={setStartOn} />
       {days >= 10 ? (
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
@@ -66,7 +69,7 @@ export default function History({ onAccount, onEdit, onReco }) {
           <span className="sc-sub">Films à l'affiche selon tes goûts</span>
         </button>
       )}
-      {rows.length === 0 && (
+      {rows.length === 0 && !startOn && (
         <div className="welcome">
           <div className="w-ico">🎟️</div>
           <h2>TON CARNET EST VIDE</h2>

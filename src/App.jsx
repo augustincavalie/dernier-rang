@@ -62,7 +62,7 @@ export default function App() {
       {tour && !install && <Tour onTab={setTab} onClose={() => setTour(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
-        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} />}
+        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} onAdd={() => setAdding(true)} />}
         {tab === 'stats' && <Stats key={version} />}
         {tab === 'badges' && <Badges key={version} />}
         {tab === 'recap' && <Recap />}

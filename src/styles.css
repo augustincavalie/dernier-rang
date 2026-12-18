@@ -182,3 +182,13 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .tour-emo{font-size:44px}.tour-skip{position:absolute;top:12px;right:16px;font-size:12px;color:var(--gr)}
 .tour-dots{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}.tour-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.tour-dots i.on{background:var(--cy);box-shadow:0 0 8px var(--cy)}
 .tour-btns{display:flex;gap:10px}.tour-btns .btn{margin:8px 0}
+/* Carte « Bien démarrer » */
+.start-card{background:linear-gradient(135deg,#1c1740,#14142c);border:2px solid var(--cy);border-radius:22px;padding:14px 14px 8px;margin-bottom:16px;box-shadow:0 0 22px #19e3ff30}
+.start-head{display:flex;justify-content:space-between;align-items:baseline}.start-head h2{margin:0;color:var(--cy)}.start-head span{color:var(--gr);font-weight:600}
+.start-card .prog{margin:8px 0 10px;height:8px}
+.start-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;color:var(--tx)}
+.start-row.next{border-color:var(--mg);box-shadow:0 0 16px #ff2e9340}.start-row.ok{opacity:.65}
+.start-n{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--gr)}
+.start-row.next .start-n{border-color:var(--mg);color:var(--mg)}.start-row.ok .start-n{background:var(--cy);border-color:var(--cy);color:#0a0a12}
+.start-hide{display:block;margin:2px auto 4px;font-size:12px;color:var(--gr)}
+.start-row .mtxt small{white-space:normal;overflow:visible;text-overflow:clip}
