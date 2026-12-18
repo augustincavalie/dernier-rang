@@ -108,7 +108,7 @@ export default function Account({ onBack }) {
         <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>
           <p className="lg"><b>Êtes-vous sûr de vouloir supprimer votre compte ?</b></p>
           <p className="lg">Pense à exporter tes séances avant (boutons « Exporter » plus haut).</p>
-          <button className="btn" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
+          <button className="btn pink" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
           <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} onClick={() => setDel(2)}>Oui</button>
         </Modal>
       )}
@@ -118,7 +118,7 @@ export default function Account({ onBack }) {
           <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement : toutes tes séances, notes et notes écrites, tes abonnements, ton cinéma habituel, ton compte et ton adresse e-mail.</p>
           <p className="lg">Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
           {delErr && <p className="err">{delErr}</p>}
-          <button className="btn" disabled={busy} onClick={() => setDel(0)}>ANNULER</button>
+          <button className="btn pink" disabled={busy} onClick={() => setDel(0)}>ANNULER</button>
           <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>
         </Modal>
       )}
