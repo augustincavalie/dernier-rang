@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import Modal from './Modal'
 import { makeStory, shareStory } from './storyImage'
 import { actorsOf } from './tmdb'
+import { RecapCard } from './Recap'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
 const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
@@ -27,7 +28,7 @@ const Actors = ({ items, cnt }) => {
 }
 const List = ({ items }) => <div>{items.map(([k, v]) => <div className="li" key={k}><span>{k}</span><b>{v}</b></div>)}</div>
 
-export default function Stats({ onAdd }) {
+export default function Stats({ onAdd, onRecap }) {
   const [all, setAll] = useState(null)
   const [subs, setSubs] = useState([])
   const [open, setOpen] = useState(null)
@@ -174,6 +175,7 @@ export default function Stats({ onAdd }) {
         {panel('VF / VO', langs, 'var(--mg)')}
         {panel('Avec qui', who, 'var(--cy)')}
       </>}
+      {onRecap && <RecapCard onOpen={onRecap} />}
       {open && <Modal title={open.title} onClose={() => setOpen(null)}>{open.body}</Modal>}
     </div>
   )

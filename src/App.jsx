@@ -11,6 +11,7 @@ import Tour, { tourSeen } from './Tour'
 import Reward from './Reward'
 import { setFlagUser, isAfterLaunch } from './flags'
 import Badges from './Badges'
+import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -52,6 +53,7 @@ export default function App() {
   if (session === undefined) return <div className="splash"><img src="/logo-ticket.png" alt="Dernier Rang" width="260" height="115" /></div>
   if (!session) return <Login />
   if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
+  if (view === 'recap') return <><Brand /><Recap onBack={() => setView(null)} /></>
   if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
   if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
@@ -63,7 +65,7 @@ export default function App() {
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setTab('toi')} onAdd={() => setAdding(true)} />}
         {tab === 'toi' && <Recos />}
-        {tab === 'stats' && <Stats key={version} onAdd={() => setAdding(true)} />}
+        {tab === 'stats' && <Stats key={version} onAdd={() => setAdding(true)} onRecap={() => setView('recap')} />}
         {tab === 'badges' && <Badges key={version} />}
         <LegalFooter onOpen={setLegal} />
       </main>

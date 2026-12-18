@@ -209,3 +209,21 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .tour-logo{mix-blend-mode:lighten}
 .splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}.splash img{width:min(260px,66vw);height:auto;animation:spl 1.6s ease-in-out infinite}@keyframes spl{0%,100%{opacity:.75;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.splash img{animation:none}}.reward .tour-logo{width:min(180px,55%);margin:0 auto 4px}.reward .tour-emo{font-size:34px}
 .cap-sub{display:block;font-style:normal;font-size:12px;color:var(--cy);margin-top:2px}.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.vs-grid .card{padding:12px 14px}.vs-grid b{display:block;font-family:Anton,sans-serif;font-size:34px;font-weight:400}.vs-grid b em{font-family:Poppins,sans-serif;font-size:14px;font-style:normal;color:var(--gr)}.vs-me{color:var(--mg)}.vs-pub{color:var(--cy)}.vs-say{font-weight:600;line-height:1.4;margin:6px 0 12px}.vs-h{display:block;color:var(--gr);margin:12px 0 4px;letter-spacing:.04em}
+/* Récap : carte dans Stats + écran verrouillé */
+.recap-card{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:14px 0 8px;padding:18px 14px 18px 18px;border:2px solid transparent;border-radius:26px;background:linear-gradient(#1e0e34,#1e0e34) padding-box,linear-gradient(90deg,var(--mg),#9a5aff) border-box;color:var(--tx);font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 22px #ff2e9335}
+.rc-txt{display:flex;flex-direction:column;min-width:0}.rc-txt b{font-family:Anton,sans-serif;font-weight:400;font-size:26px;line-height:1.05;white-space:nowrap}
+.rc-txt strong{font-family:Anton,sans-serif;font-weight:400;font-size:46px;line-height:1.05;color:#ffd6eb}
+.rc-when{color:var(--cy);font-weight:700;font-size:13px;margin-top:8px}.rc-txt small{color:var(--gr);font-size:12px;margin-top:2px}
+.rc-art{flex:0 0 150px;height:131px;background:url(/recap-teaser.png) -4px -105px/157px auto no-repeat;border-radius:10px}
+.recap-page header{display:flex;align-items:center;gap:12px}.recap-page header h1{margin:0}
+.rp-card{position:relative;margin:14px 0;border:3px solid transparent;border-radius:30px;overflow:hidden;background:linear-gradient(#28104a,#28104a) padding-box,linear-gradient(135deg,var(--mg),#9a5aff) border-box}
+.rp-blur{filter:blur(7px);padding:22px 20px;text-align:center;min-height:430px;display:flex;flex-direction:column;align-items:center}
+.rp-bars{display:flex;gap:5px;width:100%}.rp-bars i{flex:1;height:5px;border-radius:3px;background:#6e468c}.rp-bars i.on{background:#fff}
+.rp-blur small{color:#bfaadd;letter-spacing:.2em;font-weight:700;margin-top:16px}
+.rp-blur strong{font-family:Anton,sans-serif;font-weight:400;font-size:120px;line-height:1.1;color:#ffd6eb}
+.rp-blur em{font-style:normal;color:var(--cy);letter-spacing:.14em;font-weight:600}
+.rp-lines{width:100%;margin:16px 0;display:flex;flex-direction:column;gap:9px;align-items:flex-start}.rp-lines i{height:12px;border-radius:6px;background:#5a3c78}
+.rp-cal{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:100%}.rp-cal i{aspect-ratio:1;border-radius:5px;background:#3c2a5a}.rp-cal i.on{background:var(--cy)}
+.rp-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#14082a55}
+.rp-lock b{font-family:Anton,sans-serif;font-weight:400;font-size:32px;letter-spacing:.02em;color:#fff;text-shadow:0 2px 12px #000a;text-align:center}
+.rp-wait{display:flex;flex-direction:column;align-items:center;gap:2px;margin:12px 0;padding:14px 16px;border:2px solid var(--line);border-radius:30px;background:var(--card);text-align:center}.rp-wait b{font-size:17px}.rp-wait span{color:var(--cy);font-size:14px}
