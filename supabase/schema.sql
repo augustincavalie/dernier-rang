@@ -8,7 +8,7 @@ create table subscriptions (id uuid primary key default gen_random_uuid(),
 create table screenings (id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   tmdb_id int not null, title text not null, poster_path text, release_year int, runtime int, genres text[] default '{}',
-  seen_on date not null check (seen_on >= date '2026-11-01'), seen_time time,
+  seen_on date not null check (seen_on >= date '2026-01-01'), seen_time time,
   cinema_id uuid references cinemas, language text check (language in ('VF','VO')), format text,
   subscription_id uuid references subscriptions, price_paid numeric default 0,
   with_who text, rating int check (rating between 1 and 10), notes text, created_at timestamptz default now());

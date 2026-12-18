@@ -93,7 +93,7 @@ export default function AddScreening({ onClose, initial }) {
       )}
       <h2>QUAND ET OÙ</h2>
       <div className="two">
-        <input type="date" min="2026-11-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} />
+        <input type="date" min="2026-01-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} />
         <input type="time" value={f.seen_time} onChange={(e) => set('seen_time', e.target.value)} />
       </div>
       <CinemaPicker value={f.cinema_id} onChange={(id) => set('cinema_id', id)} />
