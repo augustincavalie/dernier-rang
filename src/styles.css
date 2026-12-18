@@ -148,3 +148,18 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* pastille de note : même DA que l'encadré « Pour toi » (dégradé violet foncé → bleu nuit, bord et néon rose, texte rose clair) */
 .row .note:not(.none){background:linear-gradient(135deg,#43155e,#14142c);border:2px solid var(--mg);color:#ffd7eb;text-shadow:0 0 10px var(--mg);box-shadow:0 0 14px #ff2e9355,inset 0 0 10px #ff2e931f;padding:5px 8px 4px}
+
+/* Mon compte : menu en liste */
+.me{display:flex;align-items:center;gap:14px}.avatar{flex:0 0 44px;height:44px;border-radius:50%;background:#46207a;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:24px;color:#fff}
+.mtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mtxt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtxt small{color:var(--gr);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrows{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:16px 0 20px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);text-align:left;cursor:pointer}.mrow:first-child{border-top:0}
+.mico{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff}
+.chev{color:var(--gr);font-size:26px;line-height:1}
+.del-link{display:block;margin:16px auto 6px;background:none;border:0;color:#e63c5a;font-size:14px;cursor:pointer}
+.small.left{text-align:left}
+.card.me{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:14px 16px}
+.card.me .mtxt b{font-family:Poppins,sans-serif;font-weight:700;font-size:15px}
+.card.me .mtxt small{letter-spacing:0;font-size:12px;margin-top:0}
+.card.me .avatar{width:44px}
+.card .two>*{min-width:0}.card input[type=date]{min-width:0;width:100%;box-sizing:border-box}

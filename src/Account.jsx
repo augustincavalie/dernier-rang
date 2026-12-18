@@ -21,6 +21,8 @@ export default function Account({ onBack }) {
   const [user, setUser] = useState(null)
   const [cinemas, setCinemas] = useState([])
   const [subs, setSubs] = useState([])
+  const [page, setPage] = useState(null)
+  const [favName, setFavName] = useState('')
   const [legal, setLegal] = useState(false)
   const [help, setHelp] = useState(false)
   const [del, setDel] = useState(0)
@@ -32,6 +34,11 @@ export default function Account({ onBack }) {
     setSubs((await supabase.from('subscriptions').select('*').order('start_date', { ascending: false })).data || [])
   }
   useEffect(() => { load() }, [])
+  const favId = user?.user_metadata?.favorite_cinema_id || ''
+  useEffect(() => {
+    if (!favId) { setFavName(''); return }
+    supabase.from('cinemas').select('name').eq('id', favId).maybeSingle().then(({ data }) => setFavName(data?.name || ''))
+  }, [favId])
   const setFav = async (id) => { const { data } = await supabase.auth.updateUser({ data: { favorite_cinema_id: id || null } }); if (data?.user) setUser(data.user) }
   const addSub = async () => {
     if (!f.name || !f.price) return
@@ -66,48 +73,87 @@ export default function Account({ onBack }) {
   if (!user) return null
   if (legal) return <LegalHome onBack={() => setLegal(false)} />
   const fmt = (d) => new Date(d).toLocaleDateString('fr-FR')
-  return (
+  const sub = (title, children) => (
+    <div className="page">
+      <header><h1>{title}</h1><button className="pill" onClick={() => setPage(null)}>Retour</button></header>
+      {children}
+    </div>
+  )
+  const sym = (c) => ({ background: c })
+  const row = (c, ico, title, text, onClick) => (
+    <button className="mrow" onClick={onClick}>
+      <span className="mico" style={sym(c)}>{ico}</span>
+      <span className="mtxt"><b>{title}</b><small>{text}</small></span>
+      <span className="chev">›</span>
+    </button>
+  )
+  const PLAY = <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="#fff" /></svg>
+  const DOWN = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+  const subSummary = subs.length === 0 ? 'Aucun abonnement' : `${subs[0].name} · ${Number(subs[0].price).toFixed(2).replace('.', ',')} € / ${subs[0].period === 'an' ? 'an' : 'mois'}${subs.length > 1 ? ` (+${subs.length - 1})` : ''}`
+  let content
+  if (page === 'cinema') content = sub('CINÉMA HABITUEL', <>
+    <p className="small left">Il sera proposé par défaut quand tu ajoutes une séance.</p>
+    <CinemaPicker value={favId} onChange={(id) => setFav(id)} />
+  </>)
+  else if (page === 'subs') content = sub('MES ABONNEMENTS', <>
+    {subs.length === 0 && <p className="empty">Aucun abonnement déclaré.</p>}
+    {subs.map((s) => (
+      <div className="row" key={s.id}>
+        <div className="info"><b>{s.name}</b>
+          <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu'au ${fmt(s.end_date)}` : ''}</small></div>
+        <button className="link" onClick={() => delSub(s.id)}>Supprimer</button>
+      </div>
+    ))}
+    <h2>AJOUTER UN ABONNEMENT</h2>
+    <div className="card">
+      <input placeholder="Nom (ex. Pass illimité)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <div className="two">
+        <input inputMode="decimal" placeholder="Tarif (€)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} />
+        <div className="chips">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
+      </div>
+      <div className="two">
+        <div><small>Début</small><input type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
+        <div><small>Fin (facultatif)</small><input type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
+      </div>
+      <button className="btn pink" onClick={addSub}>AJOUTER L'ABONNEMENT</button>
+      <small>L'abonnement est réparti sur sa période dans tes stats de dépenses.</small>
+    </div>
+  </>)
+  else if (page === 'data') content = sub('MES DONNÉES', <>
+    <p className="small left">Récupère toutes tes séances dans un fichier.</p>
+    <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
+    <button className="btn out" onClick={exportData}>Exporter en JSON</button>
+  </>)
+  else if (page === 'help') content = sub('AIDE', <>
+    <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
+    <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
+  </>)
+  else content = (
     <div className="page">
       <header><h1>MON COMPTE</h1><button className="pill" onClick={onBack}>Retour</button></header>
-      <h2>E-MAIL</h2><div className="card"><b>{user.email}</b><small>{user.app_metadata?.provider === 'google' ? 'Connecté avec Google' : 'Connecté par e-mail'}</small></div>
-      <h2>CINÉMA HABITUEL</h2>
-      <CinemaPicker value={user.user_metadata?.favorite_cinema_id || ''} onChange={(id) => setFav(id)} />
-      <h2>MES ABONNEMENTS</h2>
-      {subs.length === 0 && <p className="empty">Aucun abonnement déclaré.</p>}
-      {subs.map((s) => (
-        <div className="row" key={s.id}>
-          <div className="info"><b>{s.name}</b>
-            <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu'au ${fmt(s.end_date)}` : ''}</small></div>
-          <button className="link" onClick={() => delSub(s.id)}>Supprimer</button>
-        </div>
-      ))}
-      <div className="card">
-        <input placeholder="Nom (ex. Pass illimité)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <div className="two">
-          <input inputMode="decimal" placeholder="Tarif (€)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} />
-          <div className="chips">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
-        </div>
-        <div className="two">
-          <div><small>Début</small><input type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
-          <div><small>Fin (facultatif)</small><input type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
-        </div>
-        <button className="btn pink" onClick={addSub}>AJOUTER L'ABONNEMENT</button>
-        <small>L'abonnement est réparti sur sa période dans tes stats de dépenses.</small>
+      <div className="card me">
+        <span className="avatar">{(user.email || '?').charAt(0).toUpperCase()}</span>
+        <div className="mtxt"><b>{user.email}</b><small>{user.app_metadata?.provider === 'google' ? 'Connecté avec Google' : 'Connecté par e-mail'}</small></div>
       </div>
-      <h2>AIDE</h2>
-      <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
-      <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
-      <button className="btn out" onClick={() => setLegal(true)}>Informations légales</button>
-      <h2>MES DONNÉES</h2>
-      <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
-      <button className="btn out" onClick={exportData}>Exporter en JSON</button>
+      <div className="mrows">
+        {row('#7828e6', PLAY, 'Cinéma habituel', favName || 'Pas encore choisi', () => setPage('cinema'))}
+        {row('#ff2e93', '€', 'Abonnements', subSummary, () => setPage('subs'))}
+        {row('#19a0c8', DOWN, 'Mes données', 'Export CSV, JSON', () => setPage('data'))}
+        {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => setPage('help'))}
+        {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => setLegal(true))}
+      </div>
       <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
-      <button className="btn danger" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
+      <button className="del-link" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
+    </div>
+  )
+  return (
+    <>
+      {content}
       {del === 1 && (
         <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>
           <p className="lg"><b>Êtes-vous sûr de vouloir supprimer votre compte ?</b></p>
-          <p className="lg">Pense à exporter tes séances avant (boutons « Exporter » plus haut).</p>
+          <p className="lg">Pense à exporter tes séances avant (rubrique « Mes données »).</p>
           <button className="btn pink" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
           <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} onClick={() => setDel(2)}>Oui</button>
         </Modal>
@@ -123,6 +169,6 @@ export default function Account({ onBack }) {
         </Modal>
       )}
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
-    </div>
+    </>
   )
 }
