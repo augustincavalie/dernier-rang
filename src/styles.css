@@ -205,3 +205,5 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .next-badge{background:linear-gradient(135deg,#2a1346,#14142c);border:2px solid var(--mg);border-radius:20px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 18px #ff2e9330}.next-badge small{color:var(--gr);font-size:12px}.next-badge small:first-child{letter-spacing:.15em;color:var(--mg);font-weight:600}.next-badge b{font-size:17px}.next-badge .prog{margin:4px 0;height:10px}
 .start-row.opt{border-style:dashed}.start-row.opt .start-n{font-size:18px}
 .start-card.fin .start-fin{margin:6px 0 14px;line-height:1.5;color:var(--tx)}
+.tour-logo{display:block;width:min(240px,70%);height:auto;margin:6px auto 10px}
+.tour-logo{mix-blend-mode:lighten}

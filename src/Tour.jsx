@@ -7,7 +7,7 @@ export const tourSeen = () => flagGet(KEY)
 const markSeen = () => flagSet(KEY)
 
 const STEPS = [
-  { tab: 'seances', emoji: '🎬', title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
+  { tab: 'seances', logo: true, title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
   { tab: 'seances', target: '.nav .plus', title: 'Le bouton +', text: "C'est ici que tu ajoutes une séance : le film, le cinéma, la date et, si tu veux, le prix et une note. Pas besoin de le faire maintenant." },
   { tab: 'stats', target: '.nav button:nth-child(2)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
   { tab: 'badges', target: '.nav button:nth-child(4)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
@@ -41,7 +41,7 @@ export default function Tour({ onTab, onClose }) {
       {rect ? <div className="tour-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: (low ? Math.max(120, window.innerHeight - 330 - rect.y) : rect.h) + 2 * pad, borderRadius: s.target === '.nav .plus' ? '50%' : 18 }} /> : <div className="tour-dim" />}
       <div className={'tour-card' + (rect ? '' : ' mid')} style={rect && low ? { top: 'auto', bottom: 'calc(12px + env(safe-area-inset-bottom))' } : rect && rect.y < window.innerHeight / 2 ? { top: rect.y + rect.h + pad + 18 } : undefined}>
         <button className="link tour-skip" onClick={finish}>Passer le tutoriel</button>
-        {s.emoji && <div className="tour-emo">{s.emoji}</div>}
+        {s.logo && <img className="tour-logo" src="/logo-ticket.png" alt="Dernier Rang" />}
         <h1>{s.title}</h1>
         <p>{s.text}</p>
         <div className="tour-dots" aria-hidden="true">{list.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
