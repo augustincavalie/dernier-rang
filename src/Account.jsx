@@ -23,8 +23,7 @@ export default function Account({ onBack }) {
   const [subs, setSubs] = useState([])
   const [legal, setLegal] = useState(false)
   const [help, setHelp] = useState(false)
-  const [del, setDel] = useState(false)
-  const [sure, setSure] = useState('')
+  const [del, setDel] = useState(0)
   const [busy, setBusy] = useState(false)
   const [delErr, setDelErr] = useState('')
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
@@ -103,18 +102,24 @@ export default function Account({ onBack }) {
       <button className="btn white" onClick={exportCsv}>Exporter mes séances (Excel, CSV)</button>
       <button className="btn out" onClick={exportData}>Exporter en JSON</button>
       <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
-      <button className="btn danger" onClick={() => { setDel(true); setSure(''); setDelErr('') }}>Supprimer mon compte</button>
+      <button className="btn danger" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
-      {del && (
-        <Modal title="Supprimer mon compte" onClose={() => !busy && setDel(false)}>
-          <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement :</p>
-          <p className="lg">• toutes tes séances, notes et notes écrites ;<br />• tes abonnements et ton cinéma habituel ;<br />• ton compte et ton adresse e-mail.</p>
-          <p className="lg">Pense à exporter tes séances avant (bouton « Exporter » plus haut). Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
-          <p className="lg">Pour confirmer, écris <b>SUPPRIMER</b> :</p>
-          <input value={sure} onChange={(e) => setSure(e.target.value)} placeholder="SUPPRIMER" autoCapitalize="characters" />
+      {del === 1 && (
+        <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>
+          <p className="lg"><b>Êtes-vous sûr de vouloir supprimer votre compte ?</b></p>
+          <p className="lg">Pense à exporter tes séances avant (boutons « Exporter » plus haut).</p>
+          <button className="btn" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
+          <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} onClick={() => setDel(2)}>Oui</button>
+        </Modal>
+      )}
+      {del === 2 && (
+        <Modal title="Attention" onClose={() => !busy && setDel(0)}>
+          <p className="lg"><b>Votre compte va être supprimé.</b></p>
+          <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement : toutes tes séances, notes et notes écrites, tes abonnements, ton cinéma habituel, ton compte et ton adresse e-mail.</p>
+          <p className="lg">Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
           {delErr && <p className="err">{delErr}</p>}
-          <button className="btn danger" disabled={sure.trim().toUpperCase() !== 'SUPPRIMER' || busy} onClick={deleteAccount}>{busy ? 'SUPPRESSION…' : 'SUPPRIMER DÉFINITIVEMENT'}</button>
-          <button className="btn out" disabled={busy} onClick={() => setDel(false)}>Annuler</button>
+          <button className="btn" disabled={busy} onClick={() => setDel(0)}>ANNULER</button>
+          <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>
         </Modal>
       )}
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
