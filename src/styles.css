@@ -116,3 +116,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* en-tête : logo à gauche, compte à droite, mêmes marges que les titres */
 .brand{justify-content:flex-start;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 20px 0;box-sizing:border-box}.acct{right:20px}
+/* onglets : main a déjà 20px + page 20px, l'en-tête suit la même grille */
+.app .brand{padding-left:40px;padding-right:40px}.app .acct{right:40px}
+.brand img{margin-left:-4px}
