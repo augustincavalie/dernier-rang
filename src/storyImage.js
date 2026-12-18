@@ -41,8 +41,10 @@ export async function makeStory(d) {
   rr(c, 60, 430, 960, 260, 40, CARD, LINE)
   c.save(); c.shadowColor = MG; c.shadowBlur = 36
   txt(c, String(d.n), 200, 640, '230px Anton, Impact, sans-serif', '#ffd7eb'); c.restore()
-  txt(c, d.n > 1 ? 'séances' : 'séance', 350, 560, '700 60px Poppins, sans-serif', WH)
-  txt(c, `${d.hoursText} en salle`, 350, 625, '500 38px Poppins, sans-serif', GR)
+  c.font = '230px Anton, Impact, sans-serif'
+  const tx = Math.max(350, 200 + c.measureText(String(d.n)).width + 40)
+  txt(c, d.n > 1 ? 'séances' : 'séance', tx, 560, '700 60px Poppins, sans-serif', WH, 'left', 1020 - tx)
+  txt(c, `${d.hoursText} en salle`, tx, 625, '500 38px Poppins, sans-serif', GR, 'left', 1020 - tx)
 
   const caps = [
     ['DÉPENSÉ', d.spent, WH], ['COÛT / SÉANCE', d.perSession, MG],
