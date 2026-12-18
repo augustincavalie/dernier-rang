@@ -19,7 +19,7 @@ export default function Reward({ onClose, onStats }) {
   const habitue = FAMILIES.find((f) => f.n === 'Habitué')
   const activate = async () => {
     setPushMsg('')
-    const r = await enablePush({ inactivity: true, recap: true })
+    const r = await enablePush({ inactivity: true, recap: true, yearRecap: true })
     if (r.ok) setPushOn(true)
     else setPushMsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l'app : tu pourras les activer plus tard dans Mon compte." : "Impossible de les activer pour l'instant. Tu pourras réessayer dans Mon compte.")
   }

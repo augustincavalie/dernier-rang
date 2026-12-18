@@ -35,8 +35,8 @@ export default function Account({ onBack }) {
   const togglePush = async () => {
     setPmsg('')
     if (pp) { await disablePush(); setPp(false); return }
-    const r = await enablePush({ inactivity: true, recap: true })
-    if (r.ok) setPp({ inactivity: true, recap: true })
+    const r = await enablePush({ inactivity: true, recap: true, yearRecap: true })
+    if (r.ok) setPp({ inactivity: true, recap: true, yearRecap: true })
     else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l'app. Autorise-les dans les réglages de ton téléphone, puis réessaie." : "Impossible d'activer les notifications pour l'instant. Réessaie plus tard.")
   }
   const setPref = async (k, v) => { const n = { ...pp, [k]: v }; setPp(n); await updatePrefs(n) }
@@ -147,6 +147,7 @@ export default function Account({ onBack }) {
       {pmsg && <p className="small left">{pmsg}</p>}
       {pp && <div className="chips">
         <button type="button" className={'chip' + (pp.recap ? ' on' : '')} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
+        <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d'année prêt</button>
         <button type="button" className={'chip' + (pp.inactivity ? ' on' : '')} onClick={() => setPref('inactivity', !pp.inactivity)}>Rappel après 10 jours sans séance</button>
       </div>}
     </>)}

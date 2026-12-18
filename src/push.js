@@ -31,7 +31,7 @@ export async function enablePush(prefs) {
   const { data: { user } } = await supabase.auth.getUser()
   const { error } = await supabase.from('push_subscriptions').upsert({
     user_id: user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
-    notify_inactivity: prefs.inactivity, notify_recap: prefs.recap,
+    notify_inactivity: prefs.inactivity, notify_recap: prefs.recap, notify_year_recap: prefs.yearRecap ?? true,
   }, { onConflict: 'endpoint' })
   return error ? { ok: false, reason: 'save' } : { ok: true }
 }
@@ -46,12 +46,12 @@ export async function disablePush() {
 export async function updatePrefs(prefs) {
   const sub = await currentSubscription()
   if (!sub) return
-  await supabase.from('push_subscriptions').update({ notify_inactivity: prefs.inactivity, notify_recap: prefs.recap }).eq('endpoint', sub.endpoint)
+  await supabase.from('push_subscriptions').update({ notify_inactivity: prefs.inactivity, notify_recap: prefs.recap, notify_year_recap: prefs.yearRecap }).eq('endpoint', sub.endpoint)
 }
 
 export async function loadPrefs() {
   const sub = await currentSubscription()
   if (!sub) return null
-  const { data } = await supabase.from('push_subscriptions').select('notify_inactivity,notify_recap').eq('endpoint', sub.endpoint).maybeSingle()
-  return data ? { inactivity: data.notify_inactivity, recap: data.notify_recap } : null
+  const { data } = await supabase.from('push_subscriptions').select('notify_inactivity,notify_recap,notify_year_recap').eq('endpoint', sub.endpoint).maybeSingle()
+  return data ? { inactivity: data.notify_inactivity, recap: data.notify_recap, yearRecap: data.notify_year_recap } : null
 }
