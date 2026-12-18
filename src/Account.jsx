@@ -174,7 +174,7 @@ export default function Account({ onBack }) {
         {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => setPage('help'))}
         {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => setLegal(true))}
       </div>
-      <button className="btn out" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <button className="btn out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
       <button className="del-link" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
     </div>
