@@ -35,7 +35,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
   const canPush = pushSupported() && pushOn !== null && (typeof Notification === 'undefined' || Notification.permission !== 'denied' || pushOn)
   const d1 = !!favId, d2 = (subs?.length || 0) > 0 || !!meta.no_subscription
   const d3 = installSeen(user?.created_at)
-  const d4 = !!pushOn
+  const d4 = !!pushOn || !!meta.notif_skipped
   const list = [[1, d1], [2, d2], ...(canInstall ? [[3, d3]] : []), ...(canPush ? [[4, d4]] : [])]
   const total = list.length, done = list.filter((x) => x[1]).length
   const allDone = done === total
@@ -60,7 +60,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
     1: ['Ton cinéma habituel', d1 ? favName || '…' : 'Il sera proposé à chaque nouvelle séance'],
     2: ['Ton abonnement', d2 ? (subs[0]?.name || "Pas d'abonnement") : 'Carte illimitée, pass… ou aucun'],
     3: ["Ajoute l'app à ton écran d'accueil", d3 ? 'Fait' : "Pour l'ouvrir comme une vraie app"],
-    4: ['Active les notifications', d4 ? 'Activées' : 'Ton récap du mois et un coucou si tu oublies le ciné'],
+    4: ['Active les notifications', d4 ? (pushOn ? 'Activées' : 'Plus tard, dans Mon compte') : 'Ton récap du mois et un coucou si tu oublies le ciné'],
   }
   const go = (n) => { setMsg(''); setPmsg(''); n === 3 ? setGuide(true) : setOpen(n) }
   return (
@@ -90,6 +90,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
         <p className="small left">Ton récap du mois, le récap de fin d'année et un coucou si tu oublies le cinéma. Une notification par semaine au maximum, désactivable à tout moment dans Mon compte.</p>
         {pmsg && <p className="err">{pmsg}</p>}
         <button className="btn pink" onClick={activate}>Activer les notifications</button>
+        <button className="btn out" onClick={async () => { await setMeta({ notif_skipped: true }); setOpen(null) }}>Plus tard</button>
       </Modal>}
       {open === 2 && <Modal title="ABONNEMENT" onClose={() => setOpen(null)}>
         <p className="small left">Si tu as une carte illimitée ou un abonnement, on répartit son coût dans tes stats de dépenses.</p>
