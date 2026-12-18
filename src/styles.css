@@ -145,3 +145,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* pastille de note : bord violet + néon léger (version 2) */
 .row .note:not(.none){border:2px solid #9646ff;padding:5px 8px 4px;box-shadow:0 0 8px #9646ff99}
+
+/* pastille de note : même DA que l'encadré « Pour toi » (dégradé violet foncé → bleu nuit, bord et néon rose, texte rose clair) */
+.row .note:not(.none){background:linear-gradient(135deg,#43155e,#14142c);border:2px solid var(--mg);color:#ffd7eb;text-shadow:0 0 10px var(--mg);box-shadow:0 0 14px #ff2e9355,inset 0 0 10px #ff2e931f;padding:5px 8px 4px}
