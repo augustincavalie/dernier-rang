@@ -74,7 +74,7 @@ export async function makeStory(d) {
     if (v) { const h = Math.max(20, v / mx * 68); rr(c, x, 1770 - h, 64, h, 12, v === mx && mx > 1 ? MG : CY) }
     txt(c, l, x + 32, 1798, '500 24px Poppins, sans-serif', GR, 'center')
   })
-  txt(c, 'dernier-rang.vercel.app', W / 2, 1868, '500 28px Poppins, sans-serif', '#6e708c', 'center')
+  txt(c, 'dernier-rang.fr', W / 2, 1868, '500 28px Poppins, sans-serif', '#6e708c', 'center')
 
   return new Promise((ok) => cv.toBlob(ok, 'image/png'))
 }
