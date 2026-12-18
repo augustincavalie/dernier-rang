@@ -100,3 +100,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* idée 4c : glisser pour supprimer */
 .swipe{position:relative;margin-bottom:12px;border-radius:22px;overflow:hidden}.swipe .row{margin-bottom:0;position:relative;touch-action:pan-y}.swipe-del{position:absolute;right:0;top:0;bottom:0;width:110px;background:#c8284a;color:#fff;border:0;font-weight:700;font-size:14px}
+
+/* idée 1 : icône de compte dans la barre du haut */
+.brand{position:relative}.acct{position:absolute;right:20px;top:calc(12px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:2px solid var(--cy);background:var(--card);color:var(--cy);display:grid;place-items:center;padding:0}

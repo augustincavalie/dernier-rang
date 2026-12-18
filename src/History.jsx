@@ -53,7 +53,7 @@ export default function History({ onAccount, onEdit, onReco }) {
   ].filter(([, v]) => v) : []
   return (
     <div className="page">
-      <header><h1>MES SÉANCES</h1><button className="pill" onClick={onAccount}>Mon compte</button></header>
+      <header><h1>MES SÉANCES</h1></header>
       {days >= 10 ? (
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>

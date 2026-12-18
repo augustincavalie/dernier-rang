@@ -42,7 +42,7 @@ export default function App() {
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} /></>
   return (
     <div className="app">
-      <Brand />
+      <Brand onAccount={() => setView('account')} />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} />}
         {tab === 'stats' && <Stats key={version} />}
