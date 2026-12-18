@@ -4,7 +4,7 @@ import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
 
-const CONTACT = 'dernier-rang@proton.me'
+const CONTACT = 'contact@dernier-rang.fr'
 const csvCell = (v) => { const s = Array.isArray(v) ? v.join(', ') : v ?? ''; return `"${String(s).replace(/"/g, '""')}"` }
 const HELP = [
   ['Ajouter une séance', "Appuie sur le bouton + en bas, cherche le film, choisis le cinéma, puis valide. Tu peux ajouter une séance à partir du 1er novembre 2026, jamais dans le futur."],

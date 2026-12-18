@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const MAIL = 'dernier-rang@proton.me'
+const MAIL = 'contact@dernier-rang.fr'
 const UPDATED = '18 décembre 2026'
 
 const P = ({ children }) => <p className="lg">{children}</p>
