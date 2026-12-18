@@ -142,3 +142,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 /* petits écrans : le texte passe à la ligne au lieu de pousser la note hors de la carte */
 .row .info{min-width:0}.row .info b,.row .info small{overflow-wrap:anywhere}.row .tags{display:flex;flex-wrap:wrap;gap:4px 0}
 .row .note{flex:0 0 auto;margin-left:auto}
+
+/* pastille de note : bord violet + néon léger (version 2) */
+.row .note:not(.none){border:2px solid #9646ff;padding:5px 8px 4px;box-shadow:0 0 8px #9646ff99}
