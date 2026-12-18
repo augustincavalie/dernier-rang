@@ -26,12 +26,12 @@ export default function Login() {
       {GOOGLE_ENABLED && <><button className="btn white" onClick={google} disabled={!age}>Continuer avec Google</button><div className="or">ou</div></>}
       {!sent ? (
         <><input type="email" placeholder="ton@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn pink" onClick={send} disabled={!email || !age}>Recevoir mon lien de connexion</button></>
+          <button className="btn pink" onClick={send} disabled={!email || !age}>Recevoir mon code de connexion</button></>
       ) : (
-        <><p>Un e-mail t'a été envoyé. Ouvre-le et clique sur le lien pour te connecter.</p>
-          <p className="small">Si ton e-mail contient un code à la place, saisis-le ici :</p>
-          <input inputMode="numeric" placeholder="Code (facultatif)" value={code} onChange={(e) => setCode(e.target.value)} />
-          <button className="btn pink" onClick={verify} disabled={!code}>Valider le code</button>
+        <><p>Un e-mail t'a été envoyé à <b>{email}</b>. Saisis ici le code à 6 chiffres qu'il contient :</p>
+          <input className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <button className="btn pink" onClick={verify} disabled={code.length < 6}>Valider le code</button>
+          <p className="small">Tu peux aussi cliquer sur le bouton dans l'e-mail (si le lien s'ouvre dans Safari plutôt que dans l'application, utilise le code). Rien reçu ? Regarde dans tes courriers indésirables.</p>
           <button className="link" onClick={() => { setSent(false); setMsg('') }}>Changer d'adresse e-mail</button></>
       )}
       {msg && <p className="err">{msg}</p>}

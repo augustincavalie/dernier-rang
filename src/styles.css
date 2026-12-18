@@ -127,3 +127,5 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .btn.danger{background:none;border:2px solid #c8284a;color:#ff5d7e}.btn.danger:disabled{opacity:.4}
 
 .agree{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;color:var(--gr);margin:14px 0}.agree input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;padding:0;accent-color:#ff2e93}.agree .link{display:inline;font-size:13px}
+
+.otp{text-align:center;font-family:Anton,sans-serif;font-size:32px;letter-spacing:.35em;padding-left:.35em}
