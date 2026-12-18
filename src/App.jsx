@@ -11,6 +11,13 @@ import Badges from './Badges'
 import Recap from './Recap'
 import Legal, { LegalFooter } from './Legal'
 
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const ICONS = {
+  seances: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 6v12M16 6v12" /></svg>,
+  stats: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><path d="M6 20V13M12 20V5M18 20V10" /></svg>,
+  badges: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><circle cx="12" cy="9" r="6" /><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7" /></svg>,
+  recap: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg>,
+}
 const TABS = [['seances', 'Séances'], ['stats', 'Stats'], ['add', ''], ['badges', 'Badges'], ['recap', 'Récap']]
 
 export default function App() {
@@ -46,7 +53,7 @@ export default function App() {
       <nav className="nav">
         {TABS.map(([id, label]) => id === 'add'
           ? <button key={id} className="plus" onClick={() => setAdding(true)} aria-label="Ajouter une séance">+</button>
-          : <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
+          : <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{ICONS[id]}<span>{label}</span></button>)}
       </nav>
     </div>
   )
