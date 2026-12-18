@@ -12,9 +12,9 @@ const HELP = [
   ['Ajouter une séance', "Appuie sur le bouton + en bas, cherche le film, choisis le cinéma, puis valide. Tu peux ajouter une séance à partir du 1er janvier 2026, jamais dans le futur."],
   ['Tes stats', "L'onglet Stats résume ton mois (flèches pour changer de mois) ou l'ensemble de tes séances (Total). Appuie sur une carte pour voir le détail."],
   ['Les badges', "Ils se débloquent selon tes habitudes : régularité, genres variés, séances de nuit… Chaque badge a plusieurs niveaux."],
-  ['Pour toi', "Des films à l'affiche choisis selon tes séances et tes notes. Plus tu en ajoutes, plus c'est juste."],
+  ['Pour toi', "L'onglet Pour toi propose des films à l'affiche et bientôt en salle, choisis selon tes séances et tes notes. Plus tu en ajoutes, plus c'est juste."],
   ['Tes notes', "Elles sont strictement personnelles : elles ne sont comparées à personne."],
-  ['Le récap', "Un récap de ton année de cinéma arrive plus tard."],
+  ['Le récap', "Un récap de ton année de cinéma arrive en décembre. Tu le trouves en bas de la page Stats."],
 ]
 
 const today = () => new Date().toISOString().slice(0, 10)
