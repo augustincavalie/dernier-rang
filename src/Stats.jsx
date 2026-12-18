@@ -116,6 +116,7 @@ export default function Stats() {
         {!total && <div className="pill nav-m"><button onClick={() => go(-1)}>‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)}>›</button></div>}</header>
       <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} onClick={() => setMode('total')}>Total</button></div>
       <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>
+      {!total && !isNow && n > 0 && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : 'PARTAGER MON MOIS EN STORY'}</button>}
       {n === 0 ? <p className="empty">{total ? 'Aucune séance enregistrée.' : 'Aucune séance ce mois-ci.'}</p> : <>
         <div className="grid">
           {cap('DÉPENSÉ', fmt(spent), (total ? 'Dépenses totales' : 'Dépenses du mois'), spentBody)}
@@ -134,7 +135,6 @@ export default function Stats() {
         {panel('Types de séance', formats, 'var(--cy)')}
         {panel('VF / VO', langs, 'var(--mg)')}
         {panel('Avec qui', who, 'var(--cy)')}
-        {!total && !isNow && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : "CRÉER L'IMAGE DU MOIS"}</button>}
       </>}
       {open && <Modal title={open.title} onClose={() => setOpen(null)}>{open.body}</Modal>}
     </div>
