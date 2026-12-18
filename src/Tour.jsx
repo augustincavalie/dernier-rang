@@ -8,6 +8,7 @@ const markSeen = () => flagSet(KEY)
 
 const STEPS = [
   { tab: 'seances', logo: true, title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
+  { tab: 'seances', target: '.nav button:nth-child(1)', title: 'Tes séances', text: "Ton carnet : toutes tes séances, mois par mois. Touche une séance pour voir le détail, glisse-la vers la gauche pour la supprimer." },
   { tab: 'toi', target: '.nav button:nth-child(2)', title: 'Pour toi', text: "Les films à l'affiche et bientôt en salle qui correspondent à tes goûts. Plus tu ajoutes de séances, plus c'est précis." },
   { tab: 'seances', target: '.nav .plus', title: 'Le bouton +', text: "C'est ici que tu ajoutes une séance : le film, le cinéma, la date et, si tu veux, le prix et une note. Pas besoin de le faire maintenant." },
   { tab: 'stats', target: '.nav button:nth-child(4)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story. Ton récap de fin d'année t'attend en bas de la page." },
