@@ -2,6 +2,7 @@ const T = 'https://api.themoviedb.org/3'
 const K = import.meta.env.VITE_TMDB_KEY
 const get = async (p, q = '') => (await fetch(`${T}${p}?api_key=${K}&language=fr-FR${q}`, { cache: 'no-store' })).json()
 let cache = null
+const MAX_AGE_DAYS = 35 // au-delà de 5 semaines depuis la sortie, un film n'est plus proposé « à l'affiche » (la plupart ne sont plus en salle)
 
 export async function getRecos(rows) {
   const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) // AAAA-MM-JJ, heure de Paris
@@ -14,7 +15,8 @@ export async function getRecos(rows) {
   ])
   const uniq = (pages) => { const m = new Map(); pages.flatMap((x) => x.results || []).forEach((f) => m.set(f.id, f)); return [...m.values()] }
   const nowAll = uniq(np), upAll = uniq(up)
-  const released = (m) => !!m.release_date && m.release_date <= day       // déjà sorti
+  const oldest = new Date(new Date(day + 'T12:00:00Z').getTime() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10)
+  const released = (m) => !!m.release_date && m.release_date <= day && m.release_date >= oldest // sorti, et pas depuis trop longtemps
   const comingUp = (m) => !!m.release_date && m.release_date > day        // pas encore sorti
   const nowList = nowAll.filter(released)
   const upList = uniq([{ results: upAll.filter(comingUp) }, { results: nowAll.filter(comingUp) }]) // avant-premières de l'affiche incluses
