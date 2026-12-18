@@ -66,7 +66,7 @@ export default function App() {
       <Brand onAccount={() => setView('account')} />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} onAdd={() => setAdding(true)} />}
-        {tab === 'stats' && <Stats key={version} />}
+        {tab === 'stats' && <Stats key={version} onAdd={() => setAdding(true)} />}
         {tab === 'badges' && <Badges key={version} />}
         {tab === 'recap' && <Recap />}
         <LegalFooter onOpen={setLegal} />

@@ -18,7 +18,7 @@ const Bars = ({ items, total, limit, color }) => (
 )
 const List = ({ items }) => <div>{items.map(([k, v]) => <div className="li" key={k}><span>{k}</span><b>{v}</b></div>)}</div>
 
-export default function Stats() {
+export default function Stats({ onAdd }) {
   const [all, setAll] = useState(null)
   const [subs, setSubs] = useState([])
   const [open, setOpen] = useState(null)
@@ -115,9 +115,21 @@ export default function Stats() {
       <header><h1>MES STATS</h1>
         {!total && <div className="pill nav-m"><button onClick={() => go(-1)}>‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)}>›</button></div>}</header>
       <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} onClick={() => setMode('total')}>Total</button></div>
-      <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>
+      {all.length > 0 && <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>}
       {!total && !isNow && n > 0 && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : 'PARTAGER MON MOIS EN STORY'}</button>}
-      {n === 0 ? <p className="empty">{total ? 'Aucune séance enregistrée.' : 'Aucune séance ce mois-ci.'}</p> : <>
+      {all.length === 0 ? (
+        <div className="ex-wrap">
+          <div className="ex-cta"><p>Voici à quoi ressembleront tes stats. Ajoute ta première séance pour voir les tiennes.</p>
+            {onAdd && <button className="btn pink" onClick={onAdd}>AJOUTER UNE SÉANCE</button>}</div>
+          <div className="ex-demo" aria-hidden="true"><span className="ex-tag">EXEMPLE</span>
+            <div className="hero"><span className="big">6</span><div><b>séances</b><small>11,5 h en salle</small></div></div>
+            <div className="grid">
+              {[['DÉPENSÉ', '54,00 €'], ['COÛT / SÉANCE', '9,00 €'], ['NOTE MOYENNE', '7,8 / 10'], ['DURÉE MOYENNE', '112 min'], ['SALLE N°1', 'Ton cinéma'], ['RÉALISATEUR N°1', 'Ton préféré']].map(([k, v]) => <div className="card" key={k}><small>{k}</small><b>{v}</b></div>)}
+            </div>
+            <div className="card"><b className="ct">Genres</b>{[['Comédie', 45], ['Drame', 30], ['Action', 25]].map(([k, v]) => <div className="bh" key={k}><span>{k}</span><div><i style={{ width: v + '%', background: 'var(--cy)' }} /></div><em>{v} %</em></div>)}</div>
+          </div>
+        </div>
+      ) : n === 0 ? <p className="empty">{total ? 'Aucune séance enregistrée.' : 'Aucune séance ce mois-ci.'}</p> : <>
         <div className="grid">
           {cap('DÉPENSÉ', fmt(spent), (total ? 'Dépenses totales' : 'Dépenses du mois'), spentBody)}
           {cap('COÛT / SÉANCE', fmt(spent / n), 'Coût par séance', spentBody)}

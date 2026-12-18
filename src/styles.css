@@ -198,3 +198,7 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .rw-box small{color:var(--gr);letter-spacing:.12em;font-size:11px}.rw-box .prog{margin:2px 0;height:10px}.rw-box .btn{margin:4px 0}
 .reward .tour-card h1{font-size:24px}
 .inline-sub{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;margin:8px 0}.inline-sub .btn{margin:6px 0}
+/* Stats vides : aperçu d'exemple */
+.ex-wrap{margin-top:12px}.ex-cta{text-align:center;margin-bottom:10px}.ex-cta p{color:var(--tx)}
+.ex-demo{position:relative;opacity:.4;pointer-events:none;filter:saturate(.7)}.ex-demo .grid{margin:12px 0}
+.ex-tag{position:absolute;top:-10px;right:0;z-index:2;background:var(--mg);color:#fff;font-size:11px;font-weight:700;letter-spacing:.15em;border-radius:10px;padding:2px 10px}
