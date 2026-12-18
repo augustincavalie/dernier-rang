@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Modal from './Modal'
+import { flagGet, flagSet, legacyGet } from './flags'
 
 // Android/Chrome propose parfois l'installation en un clic : on garde l'événement pour le bouton.
 let deferred = null
@@ -14,8 +15,8 @@ const detect = () => {
   return 'ios'
 }
 const SEEN = 'dr-install-seen'
-export const installSeen = () => { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
-export const markInstallSeen = () => { try { localStorage.setItem(SEEN, '1') } catch { /* ignoré */ } }
+export const installSeen = (created) => flagGet(SEEN) || legacyGet(SEEN, created)
+export const markInstallSeen = () => flagSet(SEEN)
 
 const SHARE = <svg className="ishare" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg>
 

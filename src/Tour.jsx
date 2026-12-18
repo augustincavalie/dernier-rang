@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { flagGet, flagSet } from './flags'
 
 // Petit tutoriel à la première ouverture : écrans « comme dans un jeu », on peut passer à tout moment.
 const KEY = 'dr-tour-done'
-export const tourSeen = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
-const markSeen = () => { try { localStorage.setItem(KEY, '1') } catch { /* ignoré */ } }
+export const tourSeen = () => flagGet(KEY)
+const markSeen = () => flagSet(KEY)
 
 const STEPS = [
   { tab: 'seances', emoji: '🎬', title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },

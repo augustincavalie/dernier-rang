@@ -10,6 +10,7 @@ import Brand from './Brand'
 import InstallGuide, { isStandalone, installSeen } from './Install'
 import Tour, { tourSeen } from './Tour'
 import Reward from './Reward'
+import { setFlagUser, isAfterLaunch } from './flags'
 import Badges from './Badges'
 import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
@@ -34,7 +35,7 @@ export default function App() {
   const [install, setInstall] = useState(false)
   const [tour, setTour] = useState(false)
   const [reward, setReward] = useState(false)
-  const tourEligible = (created) => !tourSeen() && created && Date.now() - new Date(created).getTime() < 14 * 864e5
+  const tourEligible = (created) => !tourSeen() && isAfterLaunch(created) && Date.now() - new Date(created).getTime() < 14 * 864e5
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -43,7 +44,8 @@ export default function App() {
   }, [])
   useEffect(() => {
     const created = session?.user?.created_at
-    if (created && !isStandalone() && !installSeen() && Date.now() - new Date(created).getTime() < 7 * 864e5) setInstall(true)
+    setFlagUser(session?.user?.id)
+    if (created && !isStandalone() && !installSeen(created) && Date.now() - new Date(created).getTime() < 7 * 864e5) setInstall(true)
     else if (tourEligible(created)) setTour(true)
   }, [session])
   useEffect(() => { // « Revoir le tutoriel » depuis Mon compte
