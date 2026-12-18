@@ -72,8 +72,8 @@ export default function Account({ onBack }) {
   }
   const exportCsv = async () => {
     const { data } = await supabase.from('screenings').select('*, cinemas(name), subscriptions(name)').order('seen_on')
-    const head = ['Date', 'Heure', 'Film', 'Année', 'Durée (min)', 'Genres', 'Réalisateurs', 'Cinéma', 'Langue', 'Type de séance', 'Offre', 'Prix payé (€)', 'Avec qui', 'Note /10', 'Notes']
-    const lines = (data || []).map((r) => [r.seen_on, r.seen_time?.slice(0, 5), r.title, r.release_year, r.runtime, r.genres, r.directors, r.cinemas?.name, r.language, r.format, r.subscriptions?.name, r.price_paid, r.with_who, r.rating, r.notes].map(csvCell).join(';'))
+    const head = ['Date', 'Heure', 'Film', 'Année', 'Durée (min)', 'Genres', 'Réalisateurs', 'Acteurs', 'Cinéma', 'Langue', 'Type de séance', 'Offre', 'Prix payé (€)', 'Avec qui', 'Note /10', 'Notes']
+    const lines = (data || []).map((r) => [r.seen_on, r.seen_time?.slice(0, 5), r.title, r.release_year, r.runtime, r.genres, r.directors, r.actors, r.cinemas?.name, r.language, r.format, r.subscriptions?.name, r.price_paid, r.with_who, r.rating, r.notes].map(csvCell).join(';'))
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob(['\uFEFF' + [head.map(csvCell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' }))
     a.download = 'mes-seances.csv'; a.click()

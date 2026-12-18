@@ -25,7 +25,7 @@ const spacedCenter = (c, t, y, font, color, gap) => {
 }
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src })
 
-// d : { monthLabel, n, hoursText, spent, perSession, avg, avgRuntime, topCinema, topCountry, genres:[[nom,%]], days:[7] }
+// d : { monthLabel, n, hoursText, spent, perSession, avg, avgRuntime, topCinema, topCountry, topDirector, topActor, genres:[[nom,%]], days:[7] }
 export async function makeStory(d) {
   try { await Promise.all(['72px Anton', '28px Poppins', '600 28px Poppins', '700 28px Poppins'].map((f) => document.fonts.load(f))) } catch (e) { /* polices système */ }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
@@ -48,33 +48,34 @@ export async function makeStory(d) {
     ['DÉPENSÉ', d.spent, WH], ['COÛT / SÉANCE', d.perSession, MG],
     ['NOTE MOYENNE', d.avg, WH], ['DURÉE MOYENNE', d.avgRuntime, CY],
     ['SALLE N°1', d.topCinema, WH], ['PAYS N°1', d.topCountry, WH],
+    ['RÉALISATEUR N°1', d.topDirector, WH], ['ACTEUR N°1', d.topActor, MG],
   ]
   caps.forEach(([l, v, col], i) => {
-    const x = 60 + (i % 2) * 490, y = 720 + Math.floor(i / 2) * 160
-    rr(c, x, y, 470, 140, 32, CARD, LINE)
-    spaced(c, l, x + 32, y + 46, '500 22px Poppins, sans-serif', GR, 3)
-    txt(c, v, x + 32, y + 114, '60px Anton, Impact, sans-serif', col, 'left', 406)
+    const x = 60 + (i % 2) * 490, y = 712 + Math.floor(i / 2) * 130
+    rr(c, x, y, 470, 116, 30, CARD, LINE)
+    spaced(c, l, x + 32, y + 40, '500 21px Poppins, sans-serif', GR, 3)
+    txt(c, v, x + 32, y + 96, '50px Anton, Impact, sans-serif', col, 'left', 406)
   })
 
-  rr(c, 60, 1220, 960, 350, 40, CARD, LINE)
-  txt(c, 'Genres', 95, 1280, '700 32px Poppins, sans-serif', WH)
+  rr(c, 60, 1245, 960, 300, 40, CARD, LINE)
+  txt(c, 'Genres', 95, 1298, '700 32px Poppins, sans-serif', WH)
   d.genres.slice(0, 4).forEach(([name, p], i) => {
-    const y = 1345 + i * 62
+    const y = 1355 + i * 52
     txt(c, name, 95, y, '500 28px Poppins, sans-serif', WH, 'left', 225)
     rr(c, 330, y - 24, 550, 22, 11, '#282a46')
     rr(c, 330, y - 24, Math.max(22, 550 * p / 100), 22, 11, i === 0 ? MG : CY)
     txt(c, `${p} %`, 985, y, '500 28px Poppins, sans-serif', GR, 'right')
   })
 
-  rr(c, 60, 1600, 960, 210, 40, CARD, LINE)
-  txt(c, 'Séances par jour', 95, 1655, '700 32px Poppins, sans-serif', WH)
+  rr(c, 60, 1570, 960, 210, 40, CARD, LINE)
+  txt(c, 'Séances par jour', 95, 1625, '700 32px Poppins, sans-serif', WH)
   const mx = Math.max(1, ...d.days)
   'LMMJVSD'.split('').forEach((l, i) => {
     const x = 120 + i * 120, v = d.days[i]
-    if (v) { const h = Math.max(20, v / mx * 68); rr(c, x, 1770 - h, 64, h, 12, v === mx && mx > 1 ? MG : CY) }
-    txt(c, l, x + 32, 1798, '500 24px Poppins, sans-serif', GR, 'center')
+    if (v) { const h = Math.max(20, v / mx * 68); rr(c, x, 1740 - h, 64, h, 12, v === mx && mx > 1 ? MG : CY) }
+    txt(c, l, x + 32, 1768, '500 24px Poppins, sans-serif', GR, 'center')
   })
-  txt(c, 'dernier-rang.fr', W / 2, 1868, '500 28px Poppins, sans-serif', '#6e708c', 'center')
+  txt(c, 'dernier-rang.fr', W / 2, 1850, '500 28px Poppins, sans-serif', '#6e708c', 'center')
 
   return new Promise((ok) => cv.toBlob(ok, 'image/png'))
 }

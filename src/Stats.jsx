@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Modal from './Modal'
 import { makeStory, shareStory } from './storyImage'
+import { actorsOf } from './tmdb'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
 const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
@@ -16,6 +17,14 @@ const Bars = ({ items, total, limit, color }) => (
     <div className="bh" key={k}><span>{k}</span><div><i style={{ width: `${(v / total) * 100}%`, background: color }} /></div><em>{Math.round((v / total) * 100)} %</em></div>
   ))}</div>
 )
+const Actors = ({ items, cnt }) => {
+  const [more, setMore] = useState(false)
+  if (!items.length) return <p className="empty">Aucun acteur ne revient dans plusieurs de tes films pour l'instant.</p>
+  const shown = more ? items.slice(0, 50) : items.slice(0, 10)
+  return <><List items={shown.map(([k, v]) => [k, `${v} films`])} />
+    {items.length > 10 && !more && <button className="link" onClick={() => setMore(true)}>Voir plus</button>}
+    <small className="small">Seuls les acteurs vus dans au moins 2 films de la période sont comptés.</small></>
+}
 const List = ({ items }) => <div>{items.map(([k, v]) => <div className="li" key={k}><span>{k}</span><b>{v}</b></div>)}</div>
 
 export default function Stats({ onAdd }) {
@@ -29,11 +38,11 @@ export default function Stats({ onAdd }) {
     supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
       const rows = data || []
       setAll(rows)
-      const missing = rows.filter((r) => !r.original_language && r.tmdb_id).slice(0, 40)
+      const missing = rows.filter((r) => (!r.original_language || r.actors == null) && r.tmdb_id).slice(0, 40)
       for (const r of missing) {
         try {
           const d = await (await fetch(`https://api.themoviedb.org/3/movie/${r.tmdb_id}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=fr-FR&append_to_response=credits`)).json()
-          const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx' }
+          const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx', actors: actorsOf(d.credits) }
           await supabase.from('screenings').update(upd).eq('id', r.id)
           Object.assign(r, upd)
         } catch (e) { console.error(e) }
@@ -65,6 +74,7 @@ export default function Stats({ onAdd }) {
   const genres = rank(rows, (r) => r.genres || [])
   const cinemas = rank(rows, (r) => [r.cinemas?.name || 'Non précisé'])
   const dirs = rank(rows, (r) => r.directors || [])
+  const actors = rank(rows, (r) => r.actors || []).filter(([, v]) => v > 1)
   const countries = rank(rows, (r) => (r.countries || []).map(country))
   const formats = rank(rows, (r) => [r.format || 'Normale'])
   const langs = rank(rows, (r) => [r.language || 'Non précisé'])
@@ -84,7 +94,7 @@ export default function Stats({ onAdd }) {
         hoursText: hm(hours * 60), spent: fmt(spent), perSession: fmt(spent / n),
         avg: avg ? avg.toFixed(1).replace('.', ',') + ' / 10' : '—',
         avgRuntime: withRt.length ? hm(withRt.reduce((s, r) => s + r.runtime, 0) / withRt.length) : '—',
-        topCinema: top(cinemas), topCountry: top(countries),
+        topCinema: top(cinemas), topCountry: top(countries), topDirector: top(dirs), topActor: top(actors),
         genres: genres.map(([g, v]) => [g, Math.round((v / n) * 100)]), days,
       })
       await shareStory(blob, `dernier-rang-${key}.png`)
@@ -138,6 +148,7 @@ export default function Stats({ onAdd }) {
             <List items={[...withRt].sort((a, b) => b.runtime - a.runtime).slice(0, 5).map((r) => [r.title, `${r.runtime} min`])} />)}
           {cap('SALLE N°1', top(cinemas), 'Tes salles', <List items={cinemas.map(([k, v]) => [k, cnt(v)])} />)}
           {cap('RÉALISATEUR N°1', top(dirs), 'Tes réalisateurs', <List items={dirs.map(([k, v]) => [k, cnt(v)])} />)}
+          {cap('ACTEUR N°1', top(actors), 'Tes acteurs', <Actors items={actors} cnt={cnt} />)}
           {cap('PAYS N°1', top(countries), 'Tes pays', <List items={countries.map(([k, v]) => [k, cnt(v)])} />)}
         </div>
         {panel('Genres', genres, 'var(--cy)')}
