@@ -38,11 +38,11 @@ export default function Stats({ onAdd }) {
     supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
       const rows = data || []
       setAll(rows)
-      const missing = rows.filter((r) => (!r.original_language || r.actors == null) && r.tmdb_id).slice(0, 40)
+      const missing = rows.filter((r) => (!r.original_language || r.actors == null || r.vote_count == null) && r.tmdb_id).slice(0, 40)
       for (const r of missing) {
         try {
           const d = await (await fetch(`https://api.themoviedb.org/3/movie/${r.tmdb_id}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=fr-FR&append_to_response=credits`)).json()
-          const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx', actors: actorsOf(d.credits) }
+          const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx', actors: actorsOf(d.credits), vote_average: d.vote_average ?? null, vote_count: d.vote_count ?? null }
           await supabase.from('screenings').update(upd).eq('id', r.id)
           Object.assign(r, upd)
         } catch (e) { console.error(e) }
@@ -71,6 +71,14 @@ export default function Stats({ onAdd }) {
   const rated = rows.filter((r) => r.rating)
   const avg = rated.length ? rated.reduce((s, r) => s + r.rating, 0) / rated.length : null
   const withRt = rows.filter((r) => r.runtime)
+  const f1 = (x) => x.toFixed(1).replace('.', ',')
+  const cmp = rated.filter((r) => r.vote_count >= 50 && r.vote_average > 0)
+  const myAvg = cmp.length ? cmp.reduce((s, r) => s + r.rating, 0) / cmp.length : 0
+  const pubAvg = cmp.length ? cmp.reduce((s, r) => s + Number(r.vote_average), 0) / cmp.length : 0
+  const gap = myAvg - pubAvg
+  const byGap = [...cmp].map((r) => ({ title: r.title, me: r.rating, pub: Number(r.vote_average), d: r.rating - Number(r.vote_average) })).sort((a, b) => b.d - a.d)
+  const loves = byGap.filter((x) => x.d > 0).slice(0, 2)
+  const letdown = byGap.length ? byGap[byGap.length - 1] : null
   const genres = rank(rows, (r) => r.genres || [])
   const cinemas = rank(rows, (r) => [r.cinemas?.name || 'Non précisé'])
   const dirs = rank(rows, (r) => r.directors || [])
@@ -103,7 +111,7 @@ export default function Stats({ onAdd }) {
   }
   const cnt = (v) => `${v} séance${v > 1 ? 's' : ''}`
 
-  const cap = (label, value, title, body) => <button key={label} className="card cap" onClick={() => setOpen({ title, body })}><small>{label}</small><b>{value}</b></button>
+  const cap = (label, value, title, body, sub) => <button key={label} className="card cap" onClick={() => setOpen({ title, body })}><small>{label}</small><b>{value}</b>{sub && <em className="cap-sub">{sub}</em>}</button>
   const panel = (title, list, color, bodyExtra) => (
     <div className="card tap" onClick={() => setOpen({ title, body: <><Bars items={list} total={n} color={color} /><h2>EN NOMBRE DE SÉANCES</h2><List items={list.map(([k, v]) => [k, cnt(v)])} />{bodyExtra}</> })}>
       <b className="ct">{title}</b>{list.length ? <Bars items={list} total={n} limit={5} color={color} /> : <small>Pas de données.</small>}
@@ -116,6 +124,13 @@ export default function Stats({ onAdd }) {
   )
   const noteBody = rated.length ? (
     <><Bars items={Array.from({ length: 10 }, (_, i) => [String(i + 1), rated.filter((r) => r.rating === i + 1).length]).filter(([, v]) => v > 0)} total={rated.length} color="var(--mg)" />
+      <h2>TOI VS LE PUBLIC</h2>
+      {cmp.length ? <>
+        <div className="vs-grid"><div className="card"><small>TA MOYENNE</small><b className="vs-me">{f1(myAvg)}<em> / 10</em></b></div><div className="card"><small>MOYENNE DU PUBLIC</small><b className="vs-pub">{f1(pubAvg)}<em> / 10</em></b></div></div>
+        <p className="vs-say">{Math.abs(gap) < 0.15 ? 'Tu notes presque comme le public sur les mêmes films.' : `Tu notes ${f1(Math.abs(gap))} point${Math.abs(gap) >= 1.95 ? 's' : ''} ${gap > 0 ? 'plus généreusement' : 'plus sévèrement'} que le public sur les mêmes films.`}</p>
+        {loves.length > 0 && <><small className="vs-h">TON COUP DE CŒUR CONTRE LE PUBLIC</small><List items={loves.map((x) => [x.title, `toi ${x.me} · public ${f1(x.pub)}`])} /></>}
+        {letdown && letdown.d < 0 && <><small className="vs-h">TA PLUS GROSSE DÉCEPTION</small><List items={[[letdown.title, `toi ${letdown.me} · public ${f1(letdown.pub)}`]]} /></>}
+      </> : <p className="empty">{total ? 'Pas assez de données pour comparer.' : 'Pas assez de données pour comparer ce mois-ci.'}</p>}
       <h2>MOYENNE PAR GENRE</h2>
       <List items={genres.map(([g]) => { const rs = rated.filter((r) => (r.genres || []).includes(g)); return rs.length ? [g, (rs.reduce((s, r) => s + r.rating, 0) / rs.length).toFixed(1).replace('.', ',') + ' / 10'] : null }).filter(Boolean)} /></>
   ) : <p className="empty">Aucune note ce mois-ci.</p>
@@ -143,7 +158,7 @@ export default function Stats({ onAdd }) {
         <div className="grid">
           {cap('DÉPENSÉ', fmt(spent), (total ? 'Dépenses totales' : 'Dépenses du mois'), spentBody)}
           {cap('COÛT / SÉANCE', fmt(spent / n), 'Coût par séance', spentBody)}
-          {cap('NOTE MOYENNE', avg ? avg.toFixed(1).replace('.', ',') + ' / 10' : '—', 'Tes notes', noteBody)}
+          {cap('NOTE MOYENNE', avg ? avg.toFixed(1).replace('.', ',') + ' / 10' : '—', 'Tes notes', noteBody, cmp.length ? `public : ${f1(pubAvg)}` : null)}
           {cap('DURÉE MOYENNE', withRt.length ? Math.round(withRt.reduce((s, r) => s + r.runtime, 0) / withRt.length) + ' min' : '—', 'Durée des films',
             <List items={[...withRt].sort((a, b) => b.runtime - a.runtime).slice(0, 5).map((r) => [r.title, `${r.runtime} min`])} />)}
           {cap('SALLE N°1', top(cinemas), 'Tes salles', <List items={cinemas.map(([k, v]) => [k, cnt(v)])} />)}

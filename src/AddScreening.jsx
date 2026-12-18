@@ -19,7 +19,7 @@ const Chips = ({ items, value, onChange }) => (
 export default function AddScreening({ onClose, initial }) {
   const [q, setQ] = useState('')
   const [results, setResults] = useState([])
-  const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language, actors: initial.actors } : null)
+  const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language, actors: initial.actors, vote_average: initial.vote_average, vote_count: initial.vote_count } : null)
   const [cinemas, setCinemas] = useState([])
   const [err, setErr] = useState('')
   const [subs, setSubs] = useState([])
@@ -63,7 +63,7 @@ export default function AddScreening({ onClose, initial }) {
 
   const pick = async (m) => {
     const d = await (await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR&append_to_response=credits`)).json()
-    setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name), directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || null, actors: actorsOf(d.credits) })
+    setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name), directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || null, actors: actorsOf(d.credits), vote_average: d.vote_average ?? null, vote_count: d.vote_count ?? null })
     setResults([]); setQ('')
   }
   const addCinema = async () => {
