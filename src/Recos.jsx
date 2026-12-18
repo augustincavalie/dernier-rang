@@ -25,7 +25,7 @@ export default function Recos({ onBack }) {
   )
   return (
     <div className="page">
-      <header><h1>POUR TOI</h1><button className="pill" onClick={onBack}>Retour</button></header>
+      <header><h1>POUR TOI</h1>{onBack && <button className="pill" onClick={onBack}>Retour</button>}</header>
       {err && <p className="err">Impossible de charger les films pour le moment. Réessaie dans un instant.</p>}
       {!data && !err && <p className="empty">Chargement…</p>}
       {data && <>

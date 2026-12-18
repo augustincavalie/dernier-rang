@@ -11,7 +11,6 @@ import Tour, { tourSeen } from './Tour'
 import Reward from './Reward'
 import { setFlagUser, isAfterLaunch } from './flags'
 import Badges from './Badges'
-import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -19,9 +18,9 @@ const ICONS = {
   seances: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 6v12M16 6v12" /></svg>,
   stats: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><path d="M6 20V13M12 20V5M18 20V10" /></svg>,
   badges: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><circle cx="12" cy="9" r="6" /><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7" /></svg>,
-  recap: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg>,
+  toi: <svg viewBox="0 0 24 24" width="26" height="26" {...S}><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z" /></svg>,
 }
-const TABS = [['seances', 'Séances'], ['stats', 'Stats'], ['add', ''], ['badges', 'Badges'], ['recap', 'Récap']]
+const TABS = [['seances', 'Séances'], ['toi', 'Pour toi'], ['add', ''], ['stats', 'Stats'], ['badges', 'Badges']]
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -54,7 +53,6 @@ export default function App() {
   if (!session) return <Login />
   if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
   if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
-  if (view === 'reco') return <><Brand /><Recos onBack={() => setView(null)} /></>
   if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
   return (
@@ -63,10 +61,10 @@ export default function App() {
       {tour && <Tour onTab={setTab} onClose={() => setTour(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
-        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} onAdd={() => setAdding(true)} />}
+        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setTab('toi')} onAdd={() => setAdding(true)} />}
+        {tab === 'toi' && <Recos />}
         {tab === 'stats' && <Stats key={version} onAdd={() => setAdding(true)} />}
         {tab === 'badges' && <Badges key={version} />}
-        {tab === 'recap' && <Recap />}
         <LegalFooter onOpen={setLegal} />
       </main>
       <nav className="nav">

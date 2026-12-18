@@ -9,9 +9,9 @@ const markSeen = () => flagSet(KEY)
 const STEPS = [
   { tab: 'seances', logo: true, title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
   { tab: 'seances', target: '.nav .plus', title: 'Le bouton +', text: "C'est ici que tu ajoutes une séance : le film, le cinéma, la date et, si tu veux, le prix et une note. Pas besoin de le faire maintenant." },
-  { tab: 'stats', target: '.nav button:nth-child(2)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
-  { tab: 'badges', target: '.nav button:nth-child(4)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
-  { tab: 'recap', target: '.nav button:nth-child(5)', title: 'Ton récap', text: "À la fin de l'année, un énorme récap de ton année ciné t'attend ici." },
+  { tab: 'toi', target: '.nav button:nth-child(2)', title: 'Pour toi', text: "Les films à l'affiche et bientôt en salle qui correspondent à tes goûts. Plus tu ajoutes de séances, plus c'est précis." },
+  { tab: 'stats', target: '.nav button:nth-child(4)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story." },
+  { tab: 'badges', target: '.nav button:nth-child(5)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
   { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, l'écran d'accueil et les notifications. Ensuite, tu ajoutes ta première séance quand tu veux." },
 ]
 

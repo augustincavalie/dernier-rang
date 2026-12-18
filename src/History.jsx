@@ -57,16 +57,11 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
     <div className="page">
       <header><h1>MES SÉANCES</h1></header>
       <Start hasScreening={rows.length > 0} onAdd={onAdd} onVisible={setStartOn} />
-      {days >= 10 ? (
+      {days >= 10 && (
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
           <span className="sc-sub">Films à l'affiche qui te correspondent</span>
           {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" />)}</div>}
-        </button>
-      ) : (
-        <button className="shortcut" onClick={onReco}>
-          <span className="sc-title">POUR TOI</span>
-          <span className="sc-sub">Films à l'affiche selon tes goûts</span>
         </button>
       )}
       {rows.length === 0 && !startOn && (
