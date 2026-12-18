@@ -35,7 +35,7 @@ const night = (r) => r.filter((x) => x.seen_time >= '23:00' || x.seen_time < '05
 const old = (r) => r.filter((x) => x.release_year && x.release_year < 1980)
 const s = (n) => (n > 1 ? 's' : '')
 
-const FAMILIES = [
+export const FAMILIES = [
   { e: '🎫', n: 'Habitué', unit: 'séances', levels: [10, 50, 100], val: (r) => r.length, rule: (g) => `Enregistrer ${g} séances au cinéma.` },
   { e: '🔥', n: 'Assidu', unit: 'semaines', levels: [4, 12, 26], val: (r) => streak(r, 1), cur: (r) => currentStreak(r, 1), rule: (g) => `Aller au cinéma au moins une fois par semaine, ${g} semaines d'affilée.` },
   { e: '⚡', n: 'Double dose', unit: 'semaines', levels: [3, 8, 20], val: (r) => streak(r, 2), cur: (r) => currentStreak(r, 2), rule: (g) => `Aller au cinéma au moins deux fois par semaine, ${g} semaines d'affilée.` },

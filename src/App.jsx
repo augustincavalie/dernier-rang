@@ -9,6 +9,7 @@ import Recos from './Recos'
 import Brand from './Brand'
 import InstallGuide, { isStandalone, installSeen } from './Install'
 import Tour, { tourSeen } from './Tour'
+import Reward from './Reward'
 import Badges from './Badges'
 import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
@@ -32,6 +33,7 @@ export default function App() {
   const [legal, setLegal] = useState(null)
   const [install, setInstall] = useState(false)
   const [tour, setTour] = useState(false)
+  const [reward, setReward] = useState(false)
   const tourEligible = (created) => !tourSeen() && created && Date.now() - new Date(created).getTime() < 14 * 864e5
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
@@ -55,10 +57,11 @@ export default function App() {
   if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
   if (view === 'reco') return <><Brand /><Recos onBack={() => setView(null)} /></>
   if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
-  if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} /></>
+  if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
   return (
     <div className="app">
       {install && <InstallGuide first onClose={() => { setInstall(false); if (tourEligible(session?.user?.created_at)) setTour(true) }} />}
+      {reward && <Reward onClose={() => setReward(false)} onStats={() => { setReward(false); setTab('stats') }} />}
       {tour && !install && <Tour onTab={setTab} onClose={() => setTour(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
