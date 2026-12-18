@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from './supabase'
+import Legal, { LegalFooter } from './Legal'
 
 const GOOGLE_ENABLED = import.meta.env.VITE_GOOGLE_ENABLED === 'true' // activé dans Vercel quand Google est configuré
 const friendly = (m = '') => /rate|limit|too many/i.test(m) ? 'Trop de tentatives. Réessaie dans quelques minutes.'
@@ -7,6 +8,7 @@ const friendly = (m = '') => /rate|limit|too many/i.test(m) ? 'Trop de tentative
   : "Impossible d'envoyer l'e-mail pour le moment. Réessaie dans un instant."
 
 export default function Login() {
+  const [legal, setLegal] = useState(null)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
@@ -14,6 +16,7 @@ export default function Login() {
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
   const send = async () => { setMsg(''); const { error } = await supabase.auth.signInWithOtp({ email }); if (error) { console.error(error); setMsg(friendly(error.message)) } else setSent(true) }
   const verify = async () => { setMsg(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); if (error) { console.error(error); setMsg(friendly(error.message)) } }
+  if (legal) return <Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} />
   return (
     <div className="login">
       <img className="logo-img" src="/logo-ticket.png" alt="Dernier Rang" />
@@ -30,7 +33,9 @@ export default function Login() {
           <button className="link" onClick={() => { setSent(false); setMsg('') }}>Changer d'adresse e-mail</button></>
       )}
       {msg && <p className="err">{msg}</p>}
+      <p className="small">En continuant, tu confirmes avoir 15 ans ou plus et accepter les <button className="link" onClick={() => setLegal('terms')}>conditions</button> et la <button className="link" onClick={() => setLegal('privacy')}>politique de confidentialité</button>.</p>
       <p className="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      <LegalFooter onOpen={setLegal} />
     </div>
   )
 }

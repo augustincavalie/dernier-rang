@@ -1,0 +1,113 @@
+import { useState } from 'react'
+
+const MAIL = 'dernier-rang@proton.me'
+const UPDATED = '18 décembre 2026'
+
+const P = ({ children }) => <p className="lg">{children}</p>
+const H = ({ children }) => <h3 className="lh">{children}</h3>
+
+const PAGES = {
+  about: { title: 'À propos', body: () => (<>
+    <P>Dernier Rang est une application gratuite pour recenser tes séances de cinéma : tu notes où, quand, avec qui et à quel prix, et l'app te donne des statistiques, des badges, des recommandations et, plus tard, un récap de fin d'année.</P>
+    <P>Ce n'est pas un site de critiques : les notes restent strictement personnelles et ne sont comparées à personne.</P>
+    <P>Un contact ? <a href={`mailto:${MAIL}`}>{MAIL}</a></P></>) },
+
+  mentions: { title: 'Mentions légales', body: () => (<>
+    <H>Éditeur</H>
+    <P>Le site Dernier Rang est édité par un particulier, personne physique, à titre non professionnel. Contact : <a href={`mailto:${MAIL}`}>{MAIL}</a>.</P>
+    <P>Conformément à la loi, l'éditeur a communiqué son identité à l'hébergeur du site, qui peut la transmettre aux autorités sur demande.</P>
+    <H>Hébergement du site</H>
+    <P>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. vercel.com</P>
+    <H>Hébergement des données</H>
+    <P>Supabase (Supabase Pte. Ltd.), base de données hébergée dans l'Union européenne. supabase.com</P>
+    <H>Propriété intellectuelle</H>
+    <P>Le nom, le logo et les textes de Dernier Rang appartiennent à l'éditeur. Les informations et affiches de films proviennent de TMDB ; les données de cinémas des contributeurs d'OpenStreetMap (voir Crédits).</P>
+    <H>Responsabilité</H>
+    <P>Les informations affichées (horaires, films à l'affiche, recommandations) sont données à titre indicatif. L'éditeur ne garantit pas leur exactitude.</P></>) },
+
+  privacy: { title: 'Politique de confidentialité', body: () => (<>
+    <P>Dernière mise à jour : {UPDATED}.</P>
+    <H>Qui est responsable de tes données ?</H>
+    <P>L'éditeur de Dernier Rang (un particulier, voir Mentions légales), joignable à <a href={`mailto:${MAIL}`}>{MAIL}</a>.</P>
+    <H>Quelles données ?</H>
+    <P>Ton adresse e-mail (ou ton compte Google si tu choisis cette connexion) ; les séances que tu enregistres (film, date, heure, cinéma, langue, type de séance, prix, avec qui, note, notes écrites) ; tes abonnements ; ton cinéma habituel. Rien d'autre : aucune publicité, aucun suivi de navigation.</P>
+    <H>Pourquoi ? (finalités et base légale)</H>
+    <P>Fournir le service : te connecter, enregistrer tes séances, calculer tes statistiques, badges et recommandations. Base légale : l'exécution du service que tu demandes.</P>
+    <H>Combien de temps ?</H>
+    <P>Tant que ton compte existe. Si tu supprimes ton compte, tes données sont effacées.</P>
+    <H>Qui y a accès ?</H>
+    <P>Tes données ne sont ni vendues ni partagées. Elles sont traitées par nos prestataires techniques : Supabase (base de données et connexion) et Vercel (hébergement du site). Pour les recommandations et les fiches de films, l'application interroge TMDB depuis ton navigateur ; TMDB peut alors voir ton adresse IP et la recherche effectuée, mais pas ton compte.</P>
+    <H>Transferts hors Union européenne</H>
+    <P>Nos prestataires peuvent être situés ou traiter des données hors de l'Union européenne (notamment aux États-Unis). Ces transferts reposent sur des garanties prévues par le RGPD, comme les clauses contractuelles types de la Commission européenne.</P>
+    <H>Tes droits</H>
+    <P>Accès, rectification, effacement, limitation, opposition et portabilité. Tu peux exporter tes séances depuis Mon compte, ou écrire à <a href={`mailto:${MAIL}`}>{MAIL}</a>. Réponse sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).</P>
+    <H>Âge minimum</H>
+    <P>Dernier Rang est réservé aux personnes de 15 ans et plus.</P>
+    <H>Cookies</H>
+    <P>Voir la page Cookies.</P></>) },
+
+  terms: { title: "Conditions d'utilisation", body: () => (<>
+    <P>Dernière mise à jour : {UPDATED}.</P>
+    <H>Le service</H>
+    <P>Dernier Rang est un service gratuit, fourni tel quel, sans garantie de disponibilité continue. Il peut évoluer ou s'arrêter ; dans ce cas, tu peux exporter tes données depuis Mon compte.</P>
+    <H>Ton compte</H>
+    <P>Tu dois avoir au moins 15 ans, fournir une adresse e-mail valide et ne pas utiliser le compte d'une autre personne. Tu es responsable de l'exactitude de ce que tu enregistres.</P>
+    <H>Règles d'usage</H>
+    <P>Tu t'engages à ne pas perturber le service, ne pas tenter d'accéder aux données d'autres utilisateurs et ne pas l'utiliser de façon illégale. Les notes et textes que tu écris sont privés.</P>
+    <H>Règlement du site</H>
+    <P>Il n'y a ni jeu-concours ni concours sur Dernier Rang : aucun règlement de jeu n'est donc nécessaire. Si un concours est organisé un jour, il aura son propre règlement.</P>
+    <H>Suspension</H>
+    <P>L'éditeur peut suspendre un compte en cas d'usage abusif.</P>
+    <H>Contact</H>
+    <P><a href={`mailto:${MAIL}`}>{MAIL}</a></P></>) },
+
+  cookies: { title: 'Cookies', body: () => (<>
+    <P>Dernier Rang n'utilise aucun cookie publicitaire ni de mesure d'audience.</P>
+    <P>Seul un stockage technique, strictement nécessaire, est utilisé dans ton navigateur : il garde ta session de connexion et quelques préférences d'affichage. Il ne nécessite pas de consentement et ne te suit pas d'un site à l'autre.</P></>) },
+
+  accessibility: { title: 'Accessibilité', body: () => (<>
+    <P>Nous essayons de rendre Dernier Rang utilisable par le plus grand nombre : textes lisibles, contrastes marqués, navigation au doigt. L'application n'a pas encore fait l'objet d'un audit d'accessibilité et n'est pas déclarée conforme à un référentiel (RGAA).</P>
+    <P>Une difficulté ? Écris à <a href={`mailto:${MAIL}`}>{MAIL}</a>, nous chercherons une solution.</P></>) },
+
+  credits: { title: 'Crédits', body: () => (<>
+    <div className="credit">
+      <img src="/tmdb-logo.svg" alt="TMDB" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+      <P>This product uses the TMDB API but is not endorsed or certified by TMDB.</P>
+      <P>Informations et affiches de films : <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>.</P>
+    </div>
+    <P>Cinémas : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, données disponibles sous licence ODbL, via data.gouv.fr.</P>
+    <P>Polices : Anton et Poppins (licence SIL Open Font License).</P></>) },
+}
+
+export const LEGAL_LINKS = [['about', 'À propos'], ['mentions', 'Mentions légales'], ['privacy', 'Confidentialité'], ['terms', 'Conditions'], ['cookies', 'Cookies'], ['accessibility', 'Accessibilité'], ['credits', 'Crédits']]
+
+export function LegalFooter({ onOpen }) {
+  return (
+    <div className="legal-foot">
+      {LEGAL_LINKS.map(([k, t]) => <button key={k} className="link" onClick={() => onOpen(k)}>{t}</button>)}
+    </div>
+  )
+}
+
+export default function Legal({ page, onBack, onOpen }) {
+  const p = PAGES[page]
+  return (
+    <div className="page">
+      <header><h1>{p.title.toUpperCase()}</h1><button className="pill" onClick={onBack}>Retour</button></header>
+      {p.body()}
+      <p className="lg small">Contact : {MAIL}</p>
+      <LegalFooter onOpen={onOpen} />
+    </div>
+  )
+}
+
+export function LegalHome({ onBack }) {
+  const [page, setPage] = useState(null)
+  if (page) return <Legal page={page} onBack={() => setPage(null)} onOpen={setPage} />
+  return (
+    <div className="page">
+      <header><h1>INFOS LÉGALES</h1><button className="pill" onClick={onBack}>Retour</button></header>
+      {LEGAL_LINKS.map(([k, t]) => <button key={k} className="btn white" onClick={() => setPage(k)}>{t}</button>)}
+    </div>
+  )
+}
