@@ -41,3 +41,12 @@ returns text language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.get_vapid_public_key() from public, anon;
 grant execute on function public.get_vapid_public_key() to authenticated;
+
+-- Tâche planifiée quotidienne (16 h UTC) — annulation : select cron.unschedule('push-daily');
+select cron.schedule('push-daily', '0 16 * * *', $$
+  select net.http_post(
+    url := 'https://dieokfrbdlctjogcqrex.supabase.co/functions/v1/send-notifications',
+    headers := jsonb_build_object('x-cron-token', (select cron_token from public.push_config where id = 1), 'Content-Type', 'application/json'),
+    body := '{}'::jsonb
+  );
+$$);
