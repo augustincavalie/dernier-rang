@@ -166,3 +166,9 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* bouton Google : fond blanc, bord gris, G officiel en couleurs, texte #1f1f1f */
 .btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:500;box-shadow:none}.btn.gbtn:disabled{opacity:.5}
+
+/* guide d'installation */
+.isteps{margin:14px 0 18px;padding-left:0;list-style:none;counter-reset:s}
+.isteps li{counter-increment:s;position:relative;padding:0 0 14px 40px;font-size:15px;line-height:1.45;color:var(--tx)}
+.isteps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--mg);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.ishare{vertical-align:-3px;color:var(--cy)}

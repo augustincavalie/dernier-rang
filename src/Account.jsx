@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
+import InstallGuide from './Install'
 
 const CONTACT = 'contact@dernier-rang.fr'
 const csvCell = (v) => { const s = Array.isArray(v) ? v.join(', ') : v ?? ''; return `"${String(s).replace(/"/g, '""')}"` }
@@ -25,6 +26,7 @@ export default function Account({ onBack }) {
   const [favName, setFavName] = useState('')
   const [legal, setLegal] = useState(false)
   const [help, setHelp] = useState(false)
+  const [install, setInstall] = useState(false)
   const [del, setDel] = useState(0)
   const [busy, setBusy] = useState(false)
   const [delErr, setDelErr] = useState('')
@@ -125,6 +127,7 @@ export default function Account({ onBack }) {
     <button className="btn out" onClick={exportData}>Exporter en JSON</button>
   </>)
   else if (page === 'help') content = sub('AIDE', <>
+    <button className="btn pink" onClick={() => setInstall(true)}>Installer l'app sur l'écran d'accueil</button>
     <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
     <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
   </>)
@@ -150,6 +153,7 @@ export default function Account({ onBack }) {
   return (
     <>
       {content}
+      {install && <InstallGuide onClose={() => setInstall(false)} />}
       {del === 1 && (
         <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>
           <p className="lg"><b>Êtes-vous sûr de vouloir supprimer votre compte ?</b></p>

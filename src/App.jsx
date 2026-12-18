@@ -7,6 +7,7 @@ import AddScreening from './AddScreening'
 import Account from './Account'
 import Recos from './Recos'
 import Brand from './Brand'
+import InstallGuide, { isStandalone, installSeen } from './Install'
 import Badges from './Badges'
 import Recap from './Recap'
 import Legal, { LegalFooter, PAGE_BY_SLUG } from './Legal'
@@ -28,12 +29,17 @@ export default function App() {
   const [view, setView] = useState(null)
   const [editing, setEditing] = useState(null)
   const [legal, setLegal] = useState(null)
+  const [install, setInstall] = useState(false)
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
+  useEffect(() => {
+    const created = session?.user?.created_at
+    if (created && !isStandalone() && !installSeen() && Date.now() - new Date(created).getTime() < 7 * 864e5) setInstall(true)
+  }, [session])
   if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
   if (session === undefined) return null
   if (!session) return <Login />
@@ -44,6 +50,7 @@ export default function App() {
   if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) setVersion((v) => v + 1) }} /></>
   return (
     <div className="app">
+      {install && <InstallGuide first onClose={() => setInstall(false)} />}
       <Brand onAccount={() => setView('account')} />
       <main>
         {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setView('reco')} />}
