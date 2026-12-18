@@ -110,3 +110,6 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* compte : aide et contact */
 .btn.contact{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.card small{display:block;color:var(--gr);margin-top:4px}
+
+/* note : gros chiffre néon, sans cercle */
+.row .note,.note{width:auto;min-width:40px;height:auto;flex:0 0 auto;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;display:block;text-align:center;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:42px;line-height:1;color:#ff4fa9;text-shadow:0 0 6px #ff2e93,0 0 16px #ff2e93aa}.row .note.none{color:var(--gr);text-shadow:none;font-size:30px}
