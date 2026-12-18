@@ -62,6 +62,19 @@ export default function Badges() {
   return (
     <div className="page">
       <header><h1>BADGES</h1><span className="pill">{list.filter((f) => f.reached > 0).length} / {list.length}</span></header>
+      {(() => {
+        const cand = list.filter((f) => f.levels[f.reached] !== undefined).map((f) => ({ f, c: f.cur !== null ? f.cur : f.v, nx: f.levels[f.reached] }))
+        if (!cand.length) return null
+        const best = cand.sort((a, b) => b.c / b.nx - a.c / a.nx)[0]
+        const left = best.nx - best.c, unit = best.f.unit && left < 2 ? best.f.unit.replace(/s$/, '') : best.f.unit
+        return (
+          <div className="next-badge"><small>PROCHAIN BADGE</small>
+            <b>{best.f.e} {best.f.n}{best.f.levels.length > 1 ? ` · niveau ${best.f.reached + 1}` : ''}</b>
+            <div className="prog"><i style={{ width: `${Math.min(100, (best.c / best.nx) * 100)}%` }} /></div>
+            <small>{best.f.rule(best.nx)} Plus que {left}{unit ? ` ${unit}` : ''}.</small>
+          </div>
+        )
+      })()}
       {list.map((f) => {
         const next = f.levels[f.reached]
         const t = tierOf(f, f.reached - 1)

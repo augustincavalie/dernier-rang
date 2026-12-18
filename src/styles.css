@@ -202,3 +202,4 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .ex-wrap{margin-top:12px}.ex-cta{text-align:center;margin-bottom:10px}.ex-cta p{color:var(--tx)}
 .ex-demo{position:relative;opacity:.4;pointer-events:none;filter:saturate(.7)}.ex-demo .grid{margin:12px 0}
 .ex-tag{position:absolute;top:-10px;right:0;z-index:2;background:var(--mg);color:#fff;font-size:11px;font-weight:700;letter-spacing:.15em;border-radius:10px;padding:2px 10px}
+.next-badge{background:linear-gradient(135deg,#2a1346,#14142c);border:2px solid var(--mg);border-radius:20px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 18px #ff2e9330}.next-badge small{color:var(--gr);font-size:12px}.next-badge small:first-child{letter-spacing:.15em;color:var(--mg);font-weight:600}.next-badge b{font-size:17px}.next-badge .prog{margin:4px 0;height:10px}
