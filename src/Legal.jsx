@@ -85,6 +85,9 @@ export function LegalFooter({ onOpen }) {
   return (
     <div className="legal-foot">
       {LEGAL_LINKS.map(([k, t]) => <button key={k} className="link" onClick={() => onOpen(k)}>{t}</button>)}
+      <button className="tmdb-mini" onClick={() => onOpen('credits')} aria-label="Données films : TMDB">
+        <img src="/tmdb-logo.svg" alt="TMDB" onError={(e) => { e.currentTarget.parentElement.style.display = 'none' }} />
+      </button>
     </div>
   )
 }
