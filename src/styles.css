@@ -138,3 +138,7 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 /* note : pastille rose pleine (version A) */
 .row .note,.note{min-width:52px;padding:7px 10px 6px;border-radius:16px;background:var(--mg);color:#fff;font-size:32px;text-shadow:none;box-shadow:none}
 .row .note.none{background:none;border:2px solid var(--line);padding:5px 8px;color:var(--gr);font-size:26px}
+
+/* petits écrans : le texte passe à la ligne au lieu de pousser la note hors de la carte */
+.row .info{min-width:0}.row .info b,.row .info small{overflow-wrap:anywhere}.row .tags{display:flex;flex-wrap:wrap;gap:4px 0}
+.row .note{flex:0 0 auto;margin-left:auto}
