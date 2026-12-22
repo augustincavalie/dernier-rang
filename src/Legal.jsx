@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useStacked } from './nav'
 
 const MAIL = 'contact@dernier-rang.fr'
 const UPDATED = '23 décembre 2026'
@@ -104,7 +105,12 @@ export function LegalFooter({ onOpen }) {
 
 export default function Legal({ page, onBack, onOpen }) {
   const p = PAGES[page]
-  useEffect(() => { window.history.replaceState(null, '', '/' + SLUGS[page]); return () => window.history.replaceState(null, '', '/') }, [page])
+  useEffect(() => { // l'adresse affiche la page ouverte ; à la fermeture on ne la touche que si elle est encore celle de cette page
+    const slug = '/' + SLUGS[page]
+    const st = window.history.state
+    window.history.replaceState(st, '', slug)
+    return () => { if (window.location.pathname === slug) window.history.replaceState(window.history.state, '', '/') }
+  }, [page])
   return (
     <div className="page">
       <header><h1>{p.title.toUpperCase()}</h1><button className="pill" onClick={onBack}>Retour</button></header>
@@ -116,12 +122,12 @@ export default function Legal({ page, onBack, onOpen }) {
 }
 
 export function LegalHome({ onBack }) {
-  const [page, setPage] = useState(null)
-  if (page) return <Legal page={page} onBack={() => setPage(null)} onOpen={setPage} />
+  const [page, openPage, closePage] = useStacked()
+  if (page) return <Legal page={page} onBack={closePage} onOpen={openPage} />
   return (
     <div className="page">
       <header><h1>INFOS LÉGALES</h1><button className="pill" onClick={onBack}>Retour</button></header>
-      {LEGAL_LINKS.map(([k, t]) => <button key={k} className="btn white" onClick={() => setPage(k)}>{t}</button>)}
+      {LEGAL_LINKS.map(([k, t]) => <button key={k} className="btn white" onClick={() => openPage(k)}>{t}</button>)}
     </div>
   )
 }

@@ -233,7 +233,7 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 
 /* accessibilité : contour visible au clavier (jamais au toucher), fenêtres, réduction des animations */
 :focus-visible{outline:3px solid var(--cy);outline-offset:2px}
-.sheet:focus{outline:none}
+.sheet:focus,.tour:focus{outline:none}
 .btn.pink:focus-visible,.nav .plus:focus-visible{outline-color:#fff}
 .otp-in:focus-visible+.otp-boxes .otp-box.on{outline:3px solid var(--cy);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.w-arrow{animation:none}.tour-spot,.swipe .row{transition:none!important}}

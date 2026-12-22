@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { flagGet, flagSet } from './flags'
+import { useDialog } from './dialog'
 
 // Petit tutoriel à la première ouverture : écrans « comme dans un jeu », on peut passer à tout moment.
 const KEY = 'dr-tour-done'
@@ -24,6 +25,8 @@ export default function Tour({ onTab, onClose }) {
   const [rect, setRect] = useState(null)
   const s = list[i], last = i === list.length - 1
   const finish = () => { markSeen(); onTab('seances'); onClose() }
+  const box = useRef(null)
+  useDialog(box, finish)
   useLayoutEffect(() => {
     onTab(s.tab)
     const measure = () => {
@@ -38,7 +41,7 @@ export default function Tour({ onTab, onClose }) {
   const pad = s.target === '.nav .plus' ? 8 : 4
   const low = !!rect && rect.y < window.innerHeight / 2 && rect.y + rect.h + 330 > window.innerHeight
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label="Tutoriel">
+    <div className="tour" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tutoriel">
       {rect ? <div className="tour-spot" style={{ left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: (low ? Math.max(120, window.innerHeight - 330 - rect.y) : rect.h) + 2 * pad, borderRadius: s.target === '.nav .plus' ? '50%' : 18 }} /> : <div className="tour-dim" />}
       <div className={'tour-card' + (rect ? '' : ' mid')} style={rect && low ? { top: 'auto', bottom: 'calc(12px + env(safe-area-inset-bottom))' } : rect && rect.y < window.innerHeight / 2 ? { top: rect.y + rect.h + pad + 18 } : undefined}>
         <button className="link tour-skip" onClick={finish}>Passer le tutoriel</button>

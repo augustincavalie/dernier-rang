@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useDialog } from './dialog'
 import { supabase } from './supabase'
 import { FAMILIES } from './Badges'
 
 // Écran affiché une seule fois, juste après la toute première séance enregistrée.
 export default function Reward({ onClose, onStats }) {
   const [row, setRow] = useState(null)
+  const box = useRef(null)
+  useDialog(box, onClose, !!row)
   useEffect(() => {
     supabase.from('screenings').select('*').limit(1).then(({ data }) => setRow(data?.[0] || null))
   }, [])
@@ -13,7 +16,7 @@ export default function Reward({ onClose, onStats }) {
   const unlocked = FAMILIES.filter((f) => f.val(rows) >= f.levels[0])
   const habitue = FAMILIES.find((f) => f.n === 'Habitué')
   return (
-    <div className="tour reward" role="dialog" aria-modal="true" aria-label="Première séance enregistrée">
+    <div className="tour reward" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Première séance enregistrée">
       <div className="tour-dim" />
       <div className="tour-card mid">
         <img className="tour-logo" src="/logo-ticket.png" alt="Dernier Rang" />

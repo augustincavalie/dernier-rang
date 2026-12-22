@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useStacked } from './nav'
 import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
@@ -25,9 +26,9 @@ export default function Account({ onBack }) {
   const [user, setUser] = useState(null)
   const [cinemas, setCinemas] = useState([])
   const [subs, setSubs] = useState([])
-  const [page, setPage] = useState(null)
+  const [page, openPage, closePage] = useStacked()
   const [favName, setFavName] = useState('')
-  const [legal, setLegal] = useState(false)
+  const [legal, openLegal, closeLegal] = useStacked()
   const [help, setHelp] = useState(false)
   const [install, setInstall] = useState(false)
   const [del, setDel] = useState(0)
@@ -92,11 +93,11 @@ export default function Account({ onBack }) {
     a.download = 'mes-seances.json'; a.click()
   }
   if (!user) return null
-  if (legal) return <LegalHome onBack={() => setLegal(false)} />
+  if (legal) return <LegalHome onBack={closeLegal} />
   const fmt = (d) => parseDay(d).toLocaleDateString('fr-FR')
   const sub = (title, children) => (
     <div className="page">
-      <header><h1>{title}</h1><button className="pill" onClick={() => setPage(null)}>Retour</button></header>
+      <header><h1>{title}</h1><button className="pill" onClick={closePage}>Retour</button></header>
       {children}
     </div>
   )
@@ -174,12 +175,12 @@ export default function Account({ onBack }) {
         <div className="mtxt"><b>{user.email}</b><small>{user.app_metadata?.provider === 'google' ? 'Connecté avec Google' : 'Connecté par e-mail'}</small></div>
       </div>
       <div className="mrows">
-        {row('#7828e6', PLAY, 'Cinéma habituel', favName || 'Pas encore choisi', () => setPage('cinema'))}
-        {row('#ff2e93', '€', 'Abonnements', subSummary, () => setPage('subs'))}
-        {row('#19a0c8', DOWN, 'Mes données', 'Export CSV, JSON', () => setPage('data'))}
-        {row('#2fb36b', '♪', 'Notifications', 'Récap du mois, rappels', () => setPage('notif'))}
-        {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => setPage('help'))}
-        {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => setLegal(true))}
+        {row('#7828e6', PLAY, 'Cinéma habituel', favName || 'Pas encore choisi', () => openPage('cinema'))}
+        {row('#ff2e93', '€', 'Abonnements', subSummary, () => openPage('subs'))}
+        {row('#19a0c8', DOWN, 'Mes données', 'Export CSV, JSON', () => openPage('data'))}
+        {row('#2fb36b', '♪', 'Notifications', 'Récap du mois, rappels', () => openPage('notif'))}
+        {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => openPage('help'))}
+        {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => openLegal(true))}
       </div>
       <button className="btn out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
       <button className="del-link" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>

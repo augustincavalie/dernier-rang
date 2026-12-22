@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Modal from './Modal'
+import { setGuard } from './nav'
 import { supabase } from './supabase'
 import { actorsOf } from './tmdb'
 import CinemaPicker from './CinemaPicker'
@@ -23,10 +25,28 @@ export default function AddScreening({ onClose, initial }) {
   const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language, actors: initial.actors, vote_average: initial.vote_average, vote_count: initial.vote_count } : null)
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
+  const [ask, setAsk] = useState(false)
+  const leaving = useRef(false)
+  const askRef = useRef(false)
+  askRef.current = ask
   const [subs, setSubs] = useState([])
   const [f, setF] = useState(initial ? { seen_on: initial.seen_on, seen_time: (initial.seen_time || '20:00').slice(0, 5), cinema_id: initial.cinema_id || '', language: initial.language, format: initial.format || 'Normale', subscription_id: initial.subscription_id || '', price_paid: initial.price_paid ? String(initial.price_paid) : '', with_who: initial.with_who, rating: initial.rating, notes: initial.notes || '' } : { seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
   const [newSub, setNewSub] = useState(null)
+  const snap = () => JSON.stringify([film?.tmdb_id, f.notes, f.with_who, f.rating]) // les réglages préremplis (cinéma, tarif…) ne comptent pas
+  const base = useRef(null)
+  if (base.current === null) base.current = snap()
+  const dirty = !leaving.current && (q.trim() !== '' || snap() !== base.current)
+  const dirtyRef = useRef(false)
+  dirtyRef.current = dirty
+  useEffect(() => { // « retour » du navigateur : on demande confirmation si des données sont saisies
+    setGuard(() => {
+      if (askRef.current) { setAsk(false); return true }
+      if (dirtyRef.current && !leaving.current) { setAsk(true); return true }
+      return false
+    })
+    return () => setGuard(null)
+  }, [])
   const createSub = async () => {
     const price = +String(newSub.price).replace(',', '.')
     if (!newSub.name.trim() || newSub.price === '' || !(price >= 0)) { setNewSub({ ...newSub, err: 'Indique le nom et le tarif.' }); return }
@@ -74,12 +94,15 @@ export default function AddScreening({ onClose, initial }) {
     const row = { ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null }
     const { error } = initial ? await supabase.from('screenings').update(row).eq('id', initial.id) : await supabase.from('screenings').insert(row)
     if (error) { console.error(error); setErr("Impossible d'enregistrer la séance. Vérifie ta connexion puis réessaie."); setSaving(false); return }
+    leaving.current = true
     onClose(true)
   }
+  const leave = () => { leaving.current = true; setAsk(false); onClose(false) }
+  const tryLeave = () => { if (dirty) setAsk(true); else leave() }
 
   return (
     <div className="page form">
-      <header><h1>{initial ? 'MODIFIER LA SÉANCE' : 'NOUVELLE SÉANCE'}</h1><button className="pill" onClick={() => onClose(false)}>Annuler</button></header>
+      <header><h1>{initial ? 'MODIFIER LA SÉANCE' : 'NOUVELLE SÉANCE'}</h1><button className="pill" onClick={tryLeave}>Annuler</button></header>
       {film ? (
         <div className="row">
           {film.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${film.poster_path}`} alt="" /> : <div className="ph" />}
@@ -116,6 +139,12 @@ export default function AddScreening({ onClose, initial }) {
       <textarea aria-label="Ton avis" rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
       {err && <p className="err box" role="alert">{err}</p>}
       <button className="btn pink" onClick={save} disabled={saving}>{saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LA SÉANCE'}</button>
+      {ask && (
+        <Modal title="QUITTER SANS ENREGISTRER ?" onClose={() => setAsk(false)} noHistory>
+          <p className="lg">Ce que tu as saisi pour cette séance sera perdu.</p>
+          <div className="two"><button type="button" className="btn pink" onClick={() => setAsk(false)}>CONTINUER</button><button type="button" className="btn danger" onClick={leave}>Quitter</button></div>
+        </Modal>
+      )}
     </div>
   )
 }
