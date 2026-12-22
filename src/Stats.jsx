@@ -115,11 +115,14 @@ export default function Stats({ onAdd, onRecap }) {
   const cnt = (v) => `${v} séance${v > 1 ? 's' : ''}`
 
   const cap = (label, value, title, body, sub) => <button key={label} className="card cap" onClick={() => setOpen({ title, body })}><small>{label}</small><b>{value}</b>{sub && <em className="cap-sub">{sub}</em>}</button>
-  const panel = (title, list, color, bodyExtra) => (
-    <div className="card tap" onClick={() => setOpen({ title, body: <><Bars items={list} total={n} color={color} /><h2>EN NOMBRE DE SÉANCES</h2><List items={list.map(([k, v]) => [k, cnt(v)])} />{bodyExtra}</> })}>
-      <b className="ct">{title}</b>{list.length ? <Bars items={list} total={n} limit={5} color={color} /> : <small>Pas de données.</small>}
-    </div>
-  )
+  const panel = (title, list, color, bodyExtra) => {
+    const show = () => setOpen({ title, body: <><Bars items={list} total={n} color={color} /><h2>EN NOMBRE DE SÉANCES</h2><List items={list.map(([k, v]) => [k, cnt(v)])} />{bodyExtra}</> })
+    return (
+      <div className="card tap" role="button" tabIndex={0} onClick={show} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show() } }}>
+        <b className="ct">{title}</b>{list.length ? <Bars items={list} total={n} limit={5} color={color} /> : <small>Pas de données.</small>}
+      </div>
+    )
+  }
 
   const spentBody = (
     <><List items={[['Abonnements (répartis)', fmt(subCost)], ['Billets et suppléments', fmt(tickets)], [total ? 'Total' : 'Total du mois', fmt(spent)], ...(n ? [['Coût par séance', fmt(spent / n)]] : [])]} />
@@ -141,8 +144,8 @@ export default function Stats({ onAdd, onRecap }) {
   return (
     <div className="page">
       <header><h1>MES STATS</h1>
-        {!total && <div className="pill nav-m"><button onClick={() => go(-1)}>‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)}>›</button></div>}</header>
-      <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} onClick={() => setMode('total')}>Total</button></div>
+        {!total && <div className="pill nav-m"><button onClick={() => go(-1)} aria-label="Mois précédent">‹</button>{m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button disabled={isNow} onClick={() => go(1)} aria-label="Mois suivant">›</button></div>}</header>
+      <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} aria-pressed={!total} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} aria-pressed={total} onClick={() => setMode('total')}>Total</button></div>
       {all.length > 0 && <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>}
       {!total && !isNow && n > 0 && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : 'PARTAGER MON MOIS EN STORY'}</button>}
       {storyErr && <p className="err" role="alert">{storyErr}</p>}
@@ -172,7 +175,7 @@ export default function Stats({ onAdd, onRecap }) {
         </div>
         {panel('Genres', genres, 'var(--cy)')}
         <div className="card bars"><b className="ct">Séances par jour</b>
-          <div className="cols">{'LMMJVSD'.split('').map((d, i) => <div key={i}><i style={{ height: `${(days[i] / max) * 100}px` }} /><small>{d}</small></div>)}</div></div>
+          <div className="cols" role="img" aria-label={'Séances par jour de la semaine : ' + ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map((d, i) => `${d} ${days[i]}`).join(', ')}>{'LMMJVSD'.split('').map((d, i) => <div key={i}><i style={{ height: `${(days[i] / max) * 100}px` }} /><small>{d}</small></div>)}</div></div>
         {panel('Créneaux', slots, 'var(--mg)')}
         {panel('Types de séance', formats, 'var(--cy)')}
         {panel('VF / VO', langs, 'var(--mg)')}

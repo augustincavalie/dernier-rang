@@ -130,7 +130,7 @@ export default function Account({ onBack }) {
       <label className="lbl" htmlFor="s-name">NOM</label><input id="s-name" placeholder="Ex. : Pass illimité" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <div className="two" style={{ alignItems: 'flex-end' }}>
         <div><label className="lbl" htmlFor="s-price">TARIF (€)</label><input id="s-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} /></div>
-        <div className="chips" role="group" aria-label="Périodicité">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
+        <div className="chips" role="group" aria-label="Périodicité">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} aria-pressed={f.period === p} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
       </div>
       <div className="two">
         <div><label className="lbl" htmlFor="s-start">DÉBUT</label><input id="s-start" type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
@@ -153,9 +153,9 @@ export default function Account({ onBack }) {
       <button className={'btn ' + (pp ? 'out' : 'pink')} onClick={togglePush} disabled={pp === null}>{pp ? 'DÉSACTIVER SUR CET APPAREIL' : 'ACTIVER SUR CET APPAREIL'}</button>
       {pmsg && <p className="small left">{pmsg}</p>}
       {pp && <div className="chips">
-        <button type="button" className={'chip' + (pp.recap ? ' on' : '')} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
-        <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d'année prêt</button>
-        <button type="button" className={'chip' + (pp.inactivity ? ' on' : '')} onClick={() => setPref('inactivity', !pp.inactivity)}>Rappel après 10 jours sans séance</button>
+        <button type="button" className={'chip' + (pp.recap ? ' on' : '')} aria-pressed={!!pp.recap} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
+        <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} aria-pressed={!!pp.yearRecap} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d'année prêt</button>
+        <button type="button" className={'chip' + (pp.inactivity ? ' on' : '')} aria-pressed={!!pp.inactivity} onClick={() => setPref('inactivity', !pp.inactivity)}>Rappel après 10 jours sans séance</button>
       </div>}
     </>)}
     {!pushSupported() && !isStandalone() && /iPhone|iPad/i.test(navigator.userAgent) && <button className="btn pink" onClick={() => setInstall(true)}>Voir comment installer l'app</button>}

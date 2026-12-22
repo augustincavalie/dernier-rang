@@ -28,7 +28,7 @@ export default function Recap({ onBack }) {
   return (
     <div className="page recap-page">
       <header><button className="pill" onClick={onBack}>‹ Stats</button><h1>RÉCAP {RECAP_YEAR}</h1></header>
-      <div className="rp-card" aria-hidden="true">
+      <div className="rp-card" role="img" aria-label="Aperçu verrouillé de ton récap, débloqué en décembre">
         <div className="rp-blur">
           <div className="rp-bars">{[0, 1, 2, 3, 4].map((i) => <i key={i} className={i === 0 ? 'on' : ''} />)}</div>
           <small>DERNIER RANG</small>

@@ -17,7 +17,7 @@ export default function Recos({ onBack }) {
     })()
   }, [])
   const item = (m, extra) => (
-    <article className="row tap" key={m.id} onClick={() => setOpen(m)}>
+    <article className="row tap" key={m.id} role="button" tabIndex={0} onClick={() => setOpen(m)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(m) } }}>
       <img src={img(m.poster_path)} alt="" />
       <div className="info"><b>{m.title}</b><small>{date(m.release_date)} · {m.genres.join(', ')}</small>
         {(extra || m.reason) && <div className="tags"><span className="hl">{extra || m.reason}</span></div>}</div>
@@ -26,7 +26,7 @@ export default function Recos({ onBack }) {
   return (
     <div className="page">
       <header><h1>POUR TOI</h1>{onBack && <button className="pill" onClick={onBack}>Retour</button>}</header>
-      {err && <p className="err">Impossible de charger les films pour le moment. Réessaie dans un instant.</p>}
+      {err && <p className="err" role="alert">Impossible de charger les films pour le moment. Réessaie dans un instant.</p>}
       {!data && !err && <p className="empty">Chargement…</p>}
       {data && <>
         {!data.known && <p className="empty">Pas encore assez de séances pour cerner tes goûts : voici les films populaires à l'affiche.</p>}

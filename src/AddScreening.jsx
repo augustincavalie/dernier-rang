@@ -13,7 +13,7 @@ const today = todayLocal
 
 const Chips = ({ items, value, onChange }) => (
   <div className="chips">{items.map((i) => (
-    <button type="button" key={i} className={'chip' + (value === i ? ' on' : '')} onClick={() => onChange(value === i ? null : i)}>{i}</button>
+    <button type="button" key={i} className={'chip' + (value === i ? ' on' : '')} aria-pressed={value === i} onClick={() => onChange(value === i ? null : i)}>{i}</button>
   ))}</div>
 )
 
@@ -112,14 +112,14 @@ export default function AddScreening({ onClose, initial }) {
         <label className="lbl" htmlFor="n-name">NOM DE L'ABONNEMENT</label><input id="n-name" placeholder="Ex. : ma carte illimitée" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
         <div className="two"><div><label className="lbl" htmlFor="n-price">TARIF (€)</label><input id="n-price" inputMode="decimal" placeholder="0,00" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} /></div>
           <div><label className="lbl" htmlFor="n-period">PÉRIODE</label><select id="n-period" value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div></div>
-        {newSub.err && <p className="err">{newSub.err}</p>}
+        {newSub.err && <p className="err" role="alert">{newSub.err}</p>}
         <div className="two"><button type="button" className="btn out" onClick={() => setNewSub(null)}>Annuler</button><button type="button" className="btn pink" onClick={createSub}>Ajouter</button></div>
       </div>}
       <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input aria-label="Prix payé en euros" inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
       {f.subscription_id && <p className="small left">Séance incluse dans ton abonnement ? Laisse vide. Sinon, indique seulement le supplément payé.</p>}
       <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />
       <h2>TON RETOUR</h2>
-      <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
+      <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} aria-label={`Note ${n} sur 10`} aria-pressed={f.rating === n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
       <textarea aria-label="Ton avis" rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
       {err && <p className="err box" role="alert">{err}</p>}
       <button className="btn pink" onClick={save} disabled={saving}>{saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LA SÉANCE'}</button>

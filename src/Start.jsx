@@ -89,7 +89,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
       </Modal>}
       {open === 4 && <Modal title="NOTIFICATIONS" onClose={() => setOpen(null)}>
         <p className="small left">Ton récap du mois, le récap de fin d'année et un coucou si tu oublies le cinéma. Une notification par semaine au maximum, désactivable à tout moment dans Mon compte.</p>
-        {pmsg && <p className="err">{pmsg}</p>}
+        {pmsg && <p className="err" role="alert">{pmsg}</p>}
         <button className="btn pink" onClick={activate}>Activer les notifications</button>
         <button className="btn out" onClick={async () => { await setMeta({ notif_skipped: true }); setOpen(null) }}>Plus tard</button>
       </Modal>}
@@ -100,7 +100,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
           <div><label className="lbl" htmlFor="st-price">TARIF (€)</label><input id="st-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
           <div><label className="lbl" htmlFor="st-period">PÉRIODE</label><select id="st-period" value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div>
         </div>
-        {msg && <p className="err">{msg}</p>}
+        {msg && <p className="err" role="alert">{msg}</p>}
         <button className="btn pink" onClick={saveSub}>Enregistrer</button>
         <button className="btn out" onClick={async () => { await setMeta({ no_subscription: true }); setOpen(null) }}>Je n'ai pas d'abonnement</button>
       </Modal>}

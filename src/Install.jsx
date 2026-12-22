@@ -35,8 +35,8 @@ export default function InstallGuide({ onClose, first }) {
     <Modal title="Installer l'app" onClose={close}>
       <p className="lg">{first ? 'Bienvenue ! ' : ''}Ajoute Dernier Rang à ton écran d'accueil : il s'ouvre comme une vraie app, en plein écran, sans barre de navigateur.</p>
       <div className="chips">
-        <button type="button" className={'chip' + (os === 'ios' ? ' on' : '')} onClick={() => setOs('ios')}>iPhone</button>
-        <button type="button" className={'chip' + (os === 'android' ? ' on' : '')} onClick={() => setOs('android')}>Android</button>
+        <button type="button" className={'chip' + (os === 'ios' ? ' on' : '')} aria-pressed={os === 'ios'} onClick={() => setOs('ios')}>iPhone</button>
+        <button type="button" className={'chip' + (os === 'android' ? ' on' : '')} aria-pressed={os === 'android'} onClick={() => setOs('android')}>Android</button>
       </div>
       {os === 'ios' ? (
         <ol className="isteps">

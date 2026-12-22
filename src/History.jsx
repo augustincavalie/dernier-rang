@@ -84,8 +84,8 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
         <section key={m}><h2>{m.toUpperCase()}</h2>
           {list.map((r) => (
             <div className="swipe" key={r.id}>
-              <button className="swipe-del" onClick={() => { setSwiped(null); del(r) }}>Supprimer</button>
-              <article className="row tap" style={{ transform: `translateX(${drag.id === r.id ? drag.dx : swiped === r.id ? -REVEAL : 0}px)`, transition: drag.id === r.id ? 'none' : 'transform .2s' }}
+              <button className="swipe-del" tabIndex={swiped === r.id ? 0 : -1} aria-hidden={swiped === r.id ? undefined : true} onClick={() => { setSwiped(null); del(r) }}>Supprimer</button>
+              <article className="row tap" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(r) } }} style={{ transform: `translateX(${drag.id === r.id ? drag.dx : swiped === r.id ? -REVEAL : 0}px)`, transition: drag.id === r.id ? 'none' : 'transform .2s' }}
                 onTouchStart={(e) => ts(e, r)} onTouchMove={(e) => tm(e, r)} onTouchEnd={() => te(r)} onClick={() => tap(r)}>
               {r.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${r.poster_path}`} alt="" /> : <div className="ph" />}
               <div className="info"><b>{r.title}</b>
