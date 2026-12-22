@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import Modal from './Modal'
 import { getRecos } from './reco'
 import Start from './Start'
+import Confirm from './Confirm'
 import { parseDay } from './utils'
 
 const month = (d) => parseDay(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
@@ -24,10 +25,16 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
   useEffect(() => {
     if (rows && rows[0] && Math.floor((Date.now() - parseDay(rows[0].seen_on)) / 86400000) >= 10) getRecos(rows).then(setRecos).catch(() => {})
   }, [rows])
-  const del = async (r) => {
-    if (!window.confirm('Supprimer cette séance ?')) return
-    await supabase.from('screenings').delete().eq('id', r.id)
-    setOpen(null); load()
+  const [ask, setAsk] = useState(null)
+  const [delBusy, setDelBusy] = useState(false)
+  const [delErr, setDelErr] = useState('')
+  const del = (r) => { setDelErr(''); setAsk(r) }
+  const doDel = async () => {
+    setDelBusy(true); setDelErr('')
+    const { error } = await supabase.from('screenings').delete().eq('id', ask.id)
+    setDelBusy(false)
+    if (error) { console.error(error); setDelErr("La suppression n'a pas pu être faite. Vérifie ta connexion puis réessaie."); return }
+    setAsk(null); setOpen(null); load()
   }
   const REVEAL = 110
   const ts = (e, r) => { const p = e.touches[0]; t.current = { x: p.clientX, y: p.clientY, base: swiped === r.id ? -REVEAL : 0, lock: null, moved: false, cur: swiped === r.id ? -REVEAL : 0 } }
@@ -111,6 +118,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
           </div>
         </Modal>
       )}
+      {ask && <Confirm title="SUPPRIMER CETTE SÉANCE ?" name={`« ${ask.title} »`} text="Elle sera effacée définitivement, avec ta note et ton avis." keep="GARDER LA SÉANCE" yes="Supprimer" busy={delBusy} error={delErr} onKeep={() => setAsk(null)} onYes={doDel} />}
     </div>
   )
 }

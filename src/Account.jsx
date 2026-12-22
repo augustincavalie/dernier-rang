@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
+import Confirm from './Confirm'
 import { todayLocal, parseDay } from './utils'
 import InstallGuide, { isStandalone } from './Install'
 import { pushSupported, enablePush, disablePush, updatePrefs, loadPrefs } from './push'
@@ -60,10 +61,15 @@ export default function Account({ onBack }) {
     const { error } = await supabase.from('subscriptions').insert({ name: f.name, price: +f.price, period: f.period, start_date: f.start_date, end_date: f.end_date || null })
     if (!error) { setF({ ...f, name: '', price: '', end_date: '' }); load() }
   }
-  const delSub = async (id) => {
-    if (!window.confirm('Supprimer cet abonnement ?')) return
-    const { error } = await supabase.from('subscriptions').delete().eq('id', id)
-    error ? window.alert('Cet abonnement est utilisé par des séances : impossible de le supprimer.') : load()
+  const [askSub, setAskSub] = useState(null)
+  const [subErr, setSubErr] = useState('')
+  const [subBusy, setSubBusy] = useState(false)
+  const delSub = async () => {
+    setSubBusy(true); setSubErr('')
+    const { error } = await supabase.from('subscriptions').delete().eq('id', askSub.id)
+    setSubBusy(false)
+    if (error) { setSubErr('Cet abonnement est utilisé par des séances : impossible de le supprimer.'); return }
+    setAskSub(null); load()
   }
   const deleteAccount = async () => {
     setBusy(true); setDelErr('')
@@ -116,7 +122,7 @@ export default function Account({ onBack }) {
       <div className="row" key={s.id}>
         <div className="info"><b>{s.name}</b>
           <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu'au ${fmt(s.end_date)}` : ''}</small></div>
-        <button className="link" onClick={() => delSub(s.id)}>Supprimer</button>
+        <button className="link" onClick={() => { setSubErr(''); setAskSub(s) }}>Supprimer</button>
       </div>
     ))}
     <h2>AJOUTER UN ABONNEMENT</h2>
@@ -183,6 +189,7 @@ export default function Account({ onBack }) {
   return (
     <>
       {content}
+      {askSub && <Confirm title="SUPPRIMER CET ABONNEMENT ?" name={`« ${askSub.name} »`} text="Il disparaîtra de tes abonnements et du calcul de tes dépenses." keep="GARDER L'ABONNEMENT" yes="Supprimer" busy={subBusy} error={subErr} onKeep={() => setAskSub(null)} onYes={delSub} />}
       {install && <InstallGuide onClose={() => setInstall(false)} />}
       {del === 1 && (
         <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>

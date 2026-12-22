@@ -36,6 +36,7 @@ export default function Stats({ onAdd, onRecap }) {
   const [m, setM] = useState(first(new Date()))
   const [mode, setMode] = useState('mois')
   const [busy, setBusy] = useState(false)
+  const [storyErr, setStoryErr] = useState('')
   useEffect(() => {
     supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
       const rows = data || []
@@ -97,7 +98,7 @@ export default function Stats({ onAdd, onRecap }) {
   const go = (d) => setM(new Date(m.getFullYear(), m.getMonth() + d, 1))
   const hm = (mins) => `${Math.floor(mins / 60)} h ${String(Math.round(mins % 60)).padStart(2, '0')}`
   const createStory = async () => {
-    setBusy(true)
+    setBusy(true); setStoryErr('')
     try {
       const blob = await makeStory({
         monthLabel: m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), n,
@@ -108,7 +109,7 @@ export default function Stats({ onAdd, onRecap }) {
         genres: genres.map(([g, v]) => [g, Math.round((v / n) * 100)]), days,
       })
       await shareStory(blob, `dernier-rang-${key}.png`)
-    } catch (e) { console.error(e); window.alert("Impossible de créer l'image pour le moment.") }
+    } catch (e) { console.error(e); setStoryErr("Impossible de créer l'image pour le moment. Réessaie dans un instant.") }
     setBusy(false)
   }
   const cnt = (v) => `${v} séance${v > 1 ? 's' : ''}`
@@ -144,6 +145,7 @@ export default function Stats({ onAdd, onRecap }) {
       <div className="chips seg"><button className={'chip' + (!total ? ' on' : '')} onClick={() => setMode('mois')}>Mois</button><button className={'chip' + (total ? ' on' : '')} onClick={() => setMode('total')}>Total</button></div>
       {all.length > 0 && <div className="hero"><span className="big">{n}</span><div><b>séance{n > 1 ? 's' : ''}</b><small>{hours.toFixed(1).replace('.', ',')} h en salle</small></div></div>}
       {!total && !isNow && n > 0 && <button className="btn pink" onClick={createStory} disabled={busy}>{busy ? 'CRÉATION…' : 'PARTAGER MON MOIS EN STORY'}</button>}
+      {storyErr && <p className="err" role="alert">{storyErr}</p>}
       {all.length === 0 ? (
         <div className="ex-wrap">
           <div className="ex-cta"><p>Voici à quoi ressembleront tes stats. Ajoute ta première séance pour voir les tiennes.</p>
