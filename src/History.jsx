@@ -3,8 +3,9 @@ import { supabase } from './supabase'
 import Modal from './Modal'
 import { getRecos } from './reco'
 import Start from './Start'
+import { parseDay } from './utils'
 
-const month = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+const month = (d) => parseDay(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
 const country = (c) => { try { return region.of(c) } catch { return c } }
 const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
@@ -21,7 +22,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
     .order('seen_on', { ascending: false }).order('seen_time', { ascending: false }).then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
   useEffect(() => {
-    if (rows && rows[0] && Math.floor((Date.now() - new Date(rows[0].seen_on)) / 86400000) >= 10) getRecos(rows).then(setRecos).catch(() => {})
+    if (rows && rows[0] && Math.floor((Date.now() - parseDay(rows[0].seen_on)) / 86400000) >= 10) getRecos(rows).then(setRecos).catch(() => {})
   }, [rows])
   const del = async (r) => {
     if (!window.confirm('Supprimer cette séance ?')) return
@@ -47,9 +48,9 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
   }
   if (!rows) return null
   const groups = rows.reduce((a, r) => { const k = month(r.seen_on); (a[k] = a[k] || []).push(r); return a }, {})
-  const days = rows[0] ? Math.floor((Date.now() - new Date(rows[0].seen_on)) / 86400000) : 0
+  const days = rows[0] ? Math.floor((Date.now() - parseDay(rows[0].seen_on)) / 86400000) : 0
   const info = open ? [
-    ['Date', new Date(open.seen_on).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })],
+    ['Date', parseDay(open.seen_on).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })],
     ['Heure', open.seen_time?.slice(0, 5)], ['Cinéma', open.cinemas?.name], ['Langue', open.language], ['Type de séance', open.format],
     ['Offre', open.subscriptions?.name], ['Prix payé', eur(open.price_paid)], ['Avec qui', open.with_who],
   ].filter(([, v]) => v) : []
@@ -81,7 +82,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
                 onTouchStart={(e) => ts(e, r)} onTouchMove={(e) => tm(e, r)} onTouchEnd={() => te(r)} onClick={() => tap(r)}>
               {r.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${r.poster_path}`} alt="" /> : <div className="ph" />}
               <div className="info"><b>{r.title}</b>
-                <small>{new Date(r.seen_on).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · {r.seen_time?.slice(0, 5)} · {r.cinemas?.name}</small>
+                <small>{parseDay(r.seen_on).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · {r.seen_time?.slice(0, 5)} · {r.cinemas?.name}</small>
                 <div className="tags">{[r.language, r.format, r.with_who].filter(Boolean).map((t) => <span key={t}>{t}</span>)}</div></div>
               <div className={'note' + (r.rating ? '' : ' none')}>{r.rating || '—'}</div>
               </article>

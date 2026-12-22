@@ -103,7 +103,7 @@ export default function Badges() {
                 <div key={l} className={'lv t' + t + (ok ? ' ok' : '')}>
                   <b>{open.levels.length > 1 ? `Niveau ${i + 1}` : 'Badge unique'}</b>
                   <span>{open.rule(l)}</span>
-                  <small>{ok ? `Débloqué le ${new Date(d).toLocaleDateString('fr-FR')}` : `Progression : ${Math.min(base, l)} / ${l}. Il t'en manque ${l - base}.`}</small>
+                  <small>{ok ? `Débloqué le ${local(d).toLocaleDateString('fr-FR')}` : `Progression : ${Math.min(base, l)} / ${l}. Il t'en manque ${l - base}.`}</small>
                 </div>
               )
             })}

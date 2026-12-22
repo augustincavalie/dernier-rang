@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import Modal from './Modal'
+import { todayLocal } from './utils'
 import InstallGuide, { isStandalone, installSeen } from './Install'
 import { pushSupported, currentSubscription, enablePush } from './push'
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayLocal
 
 // Carte « Bien démarrer » : cinéma habituel, abonnement, écran d'accueil et notifications (les deux derniers seulement si l'appareil le permet).
 // La première séance n'est pas une étape : une fois tout configuré, un message de félicitations l'invite à l'ajouter quand l'utilisateur veut.

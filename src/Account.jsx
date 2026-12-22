@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
+import { todayLocal, parseDay } from './utils'
 import InstallGuide, { isStandalone } from './Install'
 import { pushSupported, enablePush, disablePush, updatePrefs, loadPrefs } from './push'
 
@@ -17,7 +18,7 @@ const HELP = [
   ['Le récap', "Un récap de ton année de cinéma arrive en décembre. Tu le trouves en bas de la page Stats."],
 ]
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayLocal
 
 export default function Account({ onBack }) {
   const [user, setUser] = useState(null)
@@ -86,7 +87,7 @@ export default function Account({ onBack }) {
   }
   if (!user) return null
   if (legal) return <LegalHome onBack={() => setLegal(false)} />
-  const fmt = (d) => new Date(d).toLocaleDateString('fr-FR')
+  const fmt = (d) => parseDay(d).toLocaleDateString('fr-FR')
   const sub = (title, children) => (
     <div className="page">
       <header><h1>{title}</h1><button className="pill" onClick={() => setPage(null)}>Retour</button></header>

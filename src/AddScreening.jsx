@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { actorsOf } from './tmdb'
 import CinemaPicker from './CinemaPicker'
+import { todayLocal } from './utils'
 
 const TMDB = 'https://api.themoviedb.org/3'
 const KEY = import.meta.env.VITE_TMDB_KEY
 const LANGS = ['VF', 'VO']
 const TYPES = ['Normale', '3D', 'IMAX', 'Dolby Cinema', '4DX', 'ScreenX', 'ICE', 'Autre']
 const WHO = ['Seul', 'Amis', 'Couple', 'Famille', 'Autre']
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayLocal
 
 const Chips = ({ items, value, onChange }) => (
   <div className="chips">{items.map((i) => (

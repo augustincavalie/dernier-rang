@@ -4,6 +4,7 @@ import Modal from './Modal'
 import { makeStory, shareStory } from './storyImage'
 import { actorsOf } from './tmdb'
 import { RecapCard } from './Recap'
+import { parseDay } from './utils'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
 const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
@@ -60,8 +61,8 @@ export default function Stats({ onAdd, onRecap }) {
   const mEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0)
   const now = new Date()
   const monthsOf = (s) => {
-    if (!total) return new Date(s.start_date) <= mEnd && (!s.end_date || new Date(s.end_date) >= m) ? 1 : 0
-    const a = new Date(s.start_date), e = s.end_date && new Date(s.end_date) < now ? new Date(s.end_date) : now
+    if (!total) return parseDay(s.start_date) <= mEnd && (!s.end_date || parseDay(s.end_date) >= m) ? 1 : 0
+    const a = parseDay(s.start_date), e = s.end_date && parseDay(s.end_date) < now ? parseDay(s.end_date) : now
     return a > e ? 0 : (e.getFullYear() - a.getFullYear()) * 12 + (e.getMonth() - a.getMonth()) + 1
   }
   const act = subs.filter((s) => monthsOf(s) > 0)
