@@ -18,7 +18,7 @@ export default function Recos({ onBack }) {
   }, [])
   const item = (m, extra) => (
     <article className="row tap" key={m.id} role="button" tabIndex={0} onClick={() => setOpen(m)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(m) } }}>
-      <img src={img(m.poster_path)} alt="" />
+      <img src={img(m.poster_path)} alt="" width="56" height="84" loading="lazy" />
       <div className="info"><b>{m.title}</b><small>{date(m.release_date)} · {m.genres.join(', ')}</small>
         {(extra || m.reason) && <div className="tags"><span className="hl">{extra || m.reason}</span></div>}</div>
     </article>

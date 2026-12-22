@@ -5,10 +5,10 @@ import { makeStory, shareStory } from './storyImage'
 import { actorsOf } from './tmdb'
 import { RecapCard } from './Recap'
 import Loading from './Loading'
-import { parseDay } from './utils'
+import { parseDay, eur } from './utils'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
-const fmt = (x) => x.toFixed(2).replace('.', ',') + ' €'
+const fmt = eur
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
 const country = (c) => { try { return region.of(c) } catch { return c } }
 const slot = (t) => { const h = +(t || '20:00').slice(0, 2); return h >= 23 || h < 5 ? 'Nuit' : h < 12 ? 'Matin' : h < 18 ? 'Après-midi' : 'Soir' }

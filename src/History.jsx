@@ -5,12 +5,11 @@ import { getRecos } from './reco'
 import Start from './Start'
 import Confirm from './Confirm'
 import Loading from './Loading'
-import { parseDay } from './utils'
+import { parseDay, eur } from './utils'
 
 const month = (d) => parseDay(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const region = new Intl.DisplayNames(['fr'], { type: 'region' })
 const country = (c) => { try { return region.of(c) } catch { return c } }
-const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 
 export default function History({ onAccount, onEdit, onReco, onAdd }) {
   const [startOn, setStartOn] = useState(false)
@@ -71,7 +70,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
           <span className="sc-sub">Films à l'affiche qui te correspondent</span>
-          {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" />)}</div>}
+          {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" loading="lazy" />)}</div>}
         </button>
       )}
       {rows.length === 0 && !startOn && (
@@ -89,7 +88,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
               <button className="swipe-del" tabIndex={swiped === r.id ? 0 : -1} aria-hidden={swiped === r.id ? undefined : true} onClick={() => { setSwiped(null); del(r) }}>Supprimer</button>
               <article className="row tap" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(r) } }} style={{ transform: `translateX(${drag.id === r.id ? drag.dx : swiped === r.id ? -REVEAL : 0}px)`, transition: drag.id === r.id ? 'none' : 'transform .2s' }}
                 onTouchStart={(e) => ts(e, r)} onTouchMove={(e) => tm(e, r)} onTouchEnd={() => te(r)} onClick={() => tap(r)}>
-              {r.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${r.poster_path}`} alt="" /> : <div className="ph" />}
+              {r.poster_path ? <img src={`https://image.tmdb.org/t/p/w154${r.poster_path}`} alt="" width="56" height="84" loading="lazy" /> : <div className="ph" />}
               <div className="info"><b>{r.title}</b>
                 <small>{parseDay(r.seen_on).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · {r.seen_time?.slice(0, 5)} · {r.cinemas?.name}</small>
                 <div className="tags">{[r.language, r.format, r.with_who].filter(Boolean).map((t) => <span key={t}>{t}</span>)}</div></div>
