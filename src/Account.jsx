@@ -192,21 +192,21 @@ export default function Account({ onBack }) {
       {askSub && <Confirm title="SUPPRIMER CET ABONNEMENT ?" name={`« ${askSub.name} »`} text="Il disparaîtra de tes abonnements et du calcul de tes dépenses." keep="GARDER L'ABONNEMENT" yes="Supprimer" busy={subBusy} error={subErr} onKeep={() => setAskSub(null)} onYes={delSub} />}
       {install && <InstallGuide onClose={() => setInstall(false)} />}
       {del === 1 && (
-        <Modal title="Êtes-vous sûr ?" onClose={() => setDel(0)}>
-          <p className="lg"><b>Êtes-vous sûr de vouloir supprimer votre compte ?</b></p>
+        <Modal title="SUPPRESSION DU COMPTE" onClose={() => setDel(0)}>
+          <p className="lg"><b>Tu veux vraiment supprimer ton compte ?</b></p>
           <p className="lg">Pense à exporter tes séances avant (rubrique « Mes données »).</p>
           <button className="btn pink" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
-          <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} onClick={() => setDel(2)}>Oui</button>
+          <button className="btn danger" onClick={() => setDel(2)}>Oui, continuer</button>
         </Modal>
       )}
       {del === 2 && (
-        <Modal title="Attention" onClose={() => !busy && setDel(0)}>
-          <p className="lg"><b>Votre compte va être supprimé.</b></p>
+        <Modal title="ATTENTION" onClose={() => !busy && setDel(0)}>
+          <p className="lg"><b>Ton compte va être supprimé.</b></p>
           <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement : toutes tes séances, notes et notes écrites, tes abonnements, ton cinéma habituel, ton compte et ton adresse e-mail.</p>
           <p className="lg">Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
-          {delErr && <p className="err">{delErr}</p>}
+          {delErr && <p className="err" role="alert">{delErr}</p>}
           <button className="btn pink" disabled={busy} onClick={() => setDel(0)}>ANNULER</button>
-          <button className="link" style={{ display: 'block', margin: '8px auto', fontSize: 13 }} disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>
+          <button className="btn danger" disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>
         </Modal>
       )}
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
