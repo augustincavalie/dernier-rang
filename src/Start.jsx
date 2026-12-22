@@ -95,10 +95,10 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
       </Modal>}
       {open === 2 && <Modal title="ABONNEMENT" onClose={() => setOpen(null)}>
         <p className="small left">Si tu as une carte illimitée ou un abonnement, on répartit son coût dans tes stats de dépenses.</p>
-        <input placeholder="Nom (ex. : ma carte illimitée)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <label className="lbl" htmlFor="st-name">NOM</label><input id="st-name" placeholder="Ex. : ma carte illimitée" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <div className="two">
-          <input inputMode="decimal" placeholder="Tarif (€)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
-          <select value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select>
+          <div><label className="lbl" htmlFor="st-price">TARIF (€)</label><input id="st-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
+          <div><label className="lbl" htmlFor="st-period">PÉRIODE</label><select id="st-period" value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div>
         </div>
         {msg && <p className="err">{msg}</p>}
         <button className="btn pink" onClick={saveSub}>Enregistrer</button>

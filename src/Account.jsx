@@ -121,14 +121,14 @@ export default function Account({ onBack }) {
     ))}
     <h2>AJOUTER UN ABONNEMENT</h2>
     <div className="card">
-      <input placeholder="Nom (ex. Pass illimité)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-      <div className="two">
-        <input inputMode="decimal" placeholder="Tarif (€)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} />
-        <div className="chips">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
+      <label className="lbl" htmlFor="s-name">NOM</label><input id="s-name" placeholder="Ex. : Pass illimité" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <div className="two" style={{ alignItems: 'flex-end' }}>
+        <div><label className="lbl" htmlFor="s-price">TARIF (€)</label><input id="s-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} /></div>
+        <div className="chips" role="group" aria-label="Périodicité">{['mois', 'an'].map((p) => <button type="button" key={p} className={'chip' + (f.period === p ? ' on' : '')} onClick={() => setF({ ...f, period: p })}>Par {p}</button>)}</div>
       </div>
       <div className="two">
-        <div><small>Début</small><input type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
-        <div><small>Fin (facultatif)</small><input type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
+        <div><label className="lbl" htmlFor="s-start">DÉBUT</label><input id="s-start" type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
+        <div><label className="lbl" htmlFor="s-end">FIN (FACULTATIF)</label><input id="s-end" type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
       </div>
       <button className="btn pink" onClick={addSub}>AJOUTER L'ABONNEMENT</button>
       <small>L'abonnement est réparti sur sa période dans tes stats de dépenses.</small>

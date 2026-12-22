@@ -90,33 +90,33 @@ export default function AddScreening({ onClose, initial }) {
             <button className="link" onClick={() => setFilm(null)}>Changer de film</button></div>
         </div>
       ) : (
-        <div><input placeholder="Rechercher un film…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div><label className="lbl" htmlFor="f-film">FILM</label><input id="f-film" autoComplete="off" placeholder="Rechercher un film…" value={q} onChange={(e) => setQ(e.target.value)} />
           {results.map((m) => <button key={m.id} className="res" onClick={() => pick(m)}>{m.title} <small>{(m.release_date || '').slice(0, 4)}</small></button>)}</div>
       )}
       <h2>QUAND ET OÙ</h2>
       <div className="two">
-        <input type="date" min="2026-01-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} />
-        <input type="time" value={f.seen_time} onChange={(e) => set('seen_time', e.target.value)} />
+        <div><label className="lbl" htmlFor="f-date">DATE</label><input id="f-date" type="date" min="2026-01-01" max={today()} value={f.seen_on} onChange={(e) => set('seen_on', e.target.value)} /></div>
+        <div><label className="lbl" htmlFor="f-time">HEURE</label><input id="f-time" type="time" value={f.seen_time} onChange={(e) => set('seen_time', e.target.value)} /></div>
       </div>
       <CinemaPicker value={f.cinema_id} onChange={(id) => set('cinema_id', id)} />
       <h2>LANGUE</h2><Chips items={LANGS} value={f.language} onChange={(v) => set('language', v)} />
       <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
       <h2>OFFRE / ABONNEMENT</h2>
-      <select value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+      <select aria-label="Offre ou abonnement" value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
       {!newSub && <button type="button" className="link" onClick={() => setNewSub({ name: '', price: '', period: 'mois' })}>+ Ajouter un abonnement</button>}
       {newSub && <div className="inline-sub">
-        <input placeholder="Nom (ex. : ma carte illimitée)" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
-        <div className="two"><input inputMode="decimal" placeholder="Tarif (€)" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} />
-          <select value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div>
+        <label className="lbl" htmlFor="n-name">NOM DE L'ABONNEMENT</label><input id="n-name" placeholder="Ex. : ma carte illimitée" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
+        <div className="two"><div><label className="lbl" htmlFor="n-price">TARIF (€)</label><input id="n-price" inputMode="decimal" placeholder="0,00" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} /></div>
+          <div><label className="lbl" htmlFor="n-period">PÉRIODE</label><select id="n-period" value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div></div>
         {newSub.err && <p className="err">{newSub.err}</p>}
         <div className="two"><button type="button" className="btn out" onClick={() => setNewSub(null)}>Annuler</button><button type="button" className="btn pink" onClick={createSub}>Ajouter</button></div>
       </div>}
-      <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
+      <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input aria-label="Prix payé en euros" inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
       {f.subscription_id && <p className="small left">Séance incluse dans ton abonnement ? Laisse vide. Sinon, indique seulement le supplément payé.</p>}
       <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />
       <h2>TON RETOUR</h2>
       <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
-      <textarea rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
+      <textarea aria-label="Ton avis" rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
       {err && <p className="err">{err}</p>}
       <button className="btn pink" onClick={save}>ENREGISTRER LA SÉANCE</button>
     </div>
