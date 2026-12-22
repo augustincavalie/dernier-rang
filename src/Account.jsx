@@ -152,7 +152,7 @@ export default function Account({ onBack }) {
       <p className="lg">{/iPhone|iPad/i.test(navigator.userAgent) && !isStandalone() ? "Sur iPhone, ajoute d'abord Dernier Rang à ton écran d'accueil, puis rouvre l'app depuis l'icône pour activer les notifications." : "Ton navigateur ne permet pas les notifications."}</p>
     ) : (<>
       <button className={'btn ' + (pp ? 'out' : 'pink')} onClick={togglePush} disabled={pp === null}>{pp ? 'DÉSACTIVER SUR CET APPAREIL' : 'ACTIVER SUR CET APPAREIL'}</button>
-      {pmsg && <p className="small left">{pmsg}</p>}
+      {pmsg && <p className="small left" role="status">{pmsg}</p>}
       {pp && <div className="chips">
         <button type="button" className={'chip' + (pp.recap ? ' on' : '')} aria-pressed={!!pp.recap} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
         <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} aria-pressed={!!pp.yearRecap} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d'année prêt</button>
