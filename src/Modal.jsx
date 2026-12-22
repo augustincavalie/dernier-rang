@@ -8,7 +8,7 @@ export default function Modal({ title, onClose, children, noHistory }) {
   close.current = onClose
   const id = useId()
   useDialog(ref, () => close.current())
-  useEffect(() => { // le bouton « retour » ferme la fenêtre
+  useEffect(() => { // le bouton « retour » ferme la fenêtre
     if (noHistory) return
     const e = pushEntry(() => close.current())
     return () => release(e)

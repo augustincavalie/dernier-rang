@@ -34,7 +34,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
     setDelBusy(true); setDelErr('')
     const { error } = await supabase.from('screenings').delete().eq('id', ask.id)
     setDelBusy(false)
-    if (error) { console.error(error); setDelErr("La suppression n'a pas pu être faite. Vérifie ta connexion puis réessaie."); return }
+    if (error) { console.error(error); setDelErr("La suppression n’a pas pu être faite. Vérifie ta connexion puis réessaie."); return }
     setAsk(null); setOpen(null); load()
   }
   const REVEAL = 110
@@ -69,7 +69,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
       {days >= 10 && (
         <button className="shortcut nudge-top" onClick={onReco}>
           <span className="sc-title">ÇA FAIT {days} JOURS SANS CINÉMA</span>
-          <span className="sc-sub">Films à l'affiche qui te correspondent</span>
+          <span className="sc-sub">Films à l’affiche qui te correspondent</span>
           {recos && <div className="posters">{recos.picks.slice(0, 3).map((m) => <img key={m.id} src={`https://image.tmdb.org/t/p/w154${m.poster_path}`} alt="" loading="lazy" />)}</div>}
         </button>
       )}
@@ -119,7 +119,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
           </div>
         </Modal>
       )}
-      {ask && <Confirm title="SUPPRIMER CETTE SÉANCE ?" name={`« ${ask.title} »`} text="Elle sera effacée définitivement, avec ta note et ton avis." keep="GARDER LA SÉANCE" yes="Supprimer" busy={delBusy} error={delErr} onKeep={() => setAsk(null)} onYes={doDel} />}
+      {ask && <Confirm title="SUPPRIMER CETTE SÉANCE ?" name={`« ${ask.title} »`} text="Elle sera effacée définitivement, avec ta note et ton avis." keep="GARDER LA SÉANCE" yes="Supprimer" busy={delBusy} error={delErr} onKeep={() => setAsk(null)} onYes={doDel} />}
     </div>
   )
 }

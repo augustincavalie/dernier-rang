@@ -38,8 +38,8 @@ const s = (n) => (n > 1 ? 's' : '')
 
 export const FAMILIES = [
   { e: '🎫', n: 'Habitué', unit: 'séances', levels: [10, 50, 100], val: (r) => r.length, rule: (g) => `Enregistrer ${g} séances au cinéma.` },
-  { e: '🔥', n: 'Assidu', unit: 'semaines', levels: [4, 12, 26], val: (r) => streak(r, 1), cur: (r) => currentStreak(r, 1), rule: (g) => `Aller au cinéma au moins une fois par semaine, ${g} semaines d'affilée.` },
-  { e: '⚡', n: 'Double dose', unit: 'semaines', levels: [3, 8, 20], val: (r) => streak(r, 2), cur: (r) => currentStreak(r, 2), rule: (g) => `Aller au cinéma au moins deux fois par semaine, ${g} semaines d'affilée.` },
+  { e: '🔥', n: 'Assidu', unit: 'semaines', levels: [4, 12, 26], val: (r) => streak(r, 1), cur: (r) => currentStreak(r, 1), rule: (g) => `Aller au cinéma au moins une fois par semaine, ${g} semaines d’affilée.` },
+  { e: '⚡', n: 'Double dose', unit: 'semaines', levels: [3, 8, 20], val: (r) => streak(r, 2), cur: (r) => currentStreak(r, 2), rule: (g) => `Aller au cinéma au moins deux fois par semaine, ${g} semaines d’affilée.` },
   { e: '🎭', n: 'Touche-à-tout', unit: 'genres', levels: [5, 10, 15], val: (r) => uniq(r.flatMap((x) => x.genres || [])).length, rule: (g) => `Voir des films de ${g} genres différents.`, proof: (r) => uniq(r.flatMap((x) => x.genres || [])) },
   { e: '🧭', n: 'Explorateur', unit: 'cinémas', levels: [3, 6, 10], val: (r) => uniq(r.map((x) => x.cinema_id)).length, rule: (g) => `Aller dans ${g} cinémas différents.`, proof: (r) => uniq(r.map((x) => x.cinemas?.name)) },
   { e: '🌙', n: 'Noctambule', unit: 'séances', levels: [1, 5, 15], val: (r) => night(r).length, rule: (g) => `Voir ${g} film${s(g)} à une séance qui commence entre 23 h et 5 h du matin.`, proof: (r) => night(r).map((x) => x.title) },
@@ -106,11 +106,11 @@ export default function Badges() {
                 <div key={l} className={'lv t' + t + (ok ? ' ok' : '')}>
                   <b>{open.levels.length > 1 ? `Niveau ${i + 1}` : 'Badge unique'}</b>
                   <span>{open.rule(l)}</span>
-                  <small>{ok ? `Débloqué le ${local(d).toLocaleDateString('fr-FR')}` : `Progression : ${Math.min(base, l)} / ${l}. Il t'en manque ${l - base}.`}</small>
+                  <small>{ok ? `Débloqué le ${local(d).toLocaleDateString('fr-FR')}` : `Progression : ${Math.min(base, l)} / ${l}. Il t’en manque ${l - base}.`}</small>
                 </div>
               )
             })}
-            {open.reached > 0 && open.proof && open.proof(sorted).length > 0 && <><h2>CE QUI L'A DÉCLENCHÉ</h2>{open.proof(sorted).slice(0, 6).map((p) => <div className="li" key={p}><span>{p}</span></div>)}</>}
+            {open.reached > 0 && open.proof && open.proof(sorted).length > 0 && <><h2>CE QUI L’A DÉCLENCHÉ</h2>{open.proof(sorted).slice(0, 6).map((p) => <div className="li" key={p}><span>{p}</span></div>)}</>}
           </div>
         </Modal>
       )}

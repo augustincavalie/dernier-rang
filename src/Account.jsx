@@ -13,9 +13,9 @@ const CONTACT = 'contact@dernier-rang.fr'
 const csvCell = (v) => { const s = Array.isArray(v) ? v.join(', ') : v ?? ''; return `"${String(s).replace(/"/g, '""')}"` }
 const HELP = [
   ['Ajouter une séance', "Appuie sur le bouton + en bas, cherche le film, choisis le cinéma, puis valide. Tu peux ajouter une séance à partir du 1er janvier 2026, jamais dans le futur."],
-  ['Tes stats', "L'onglet Stats résume ton mois (flèches pour changer de mois) ou l'ensemble de tes séances (Total). Appuie sur une carte pour voir le détail."],
+  ['Tes stats', "L’onglet Stats résume ton mois (flèches pour changer de mois) ou l’ensemble de tes séances (Total). Appuie sur une carte pour voir le détail."],
   ['Les badges', "Ils se débloquent selon tes habitudes : régularité, genres variés, séances de nuit… Chaque badge a plusieurs niveaux."],
-  ['Pour toi', "L'onglet Pour toi propose des films à l'affiche et bientôt en salle, choisis selon tes séances et tes notes. Plus tu en ajoutes, plus c'est juste."],
+  ['Pour toi', "L’onglet Pour toi propose des films à l’affiche et bientôt en salle, choisis selon tes séances et tes notes. Plus tu en ajoutes, plus c’est juste."],
   ['Tes notes', "Elles sont strictement personnelles : elles ne sont comparées à personne."],
   ['Le récap', "Un récap de ton année de cinéma arrive en décembre. Tu le trouves en bas de la page Stats."],
 ]
@@ -40,7 +40,7 @@ export default function Account({ onBack }) {
     if (pp) { await disablePush(); setPp(false); return }
     const r = await enablePush({ inactivity: true, recap: true, yearRecap: true })
     if (r.ok) setPp({ inactivity: true, recap: true, yearRecap: true })
-    else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l'app. Autorise-les dans les réglages de ton téléphone, puis réessaie." : "Impossible d'activer les notifications pour l'instant. Réessaie plus tard.")
+    else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l’app. Autorise-les dans les réglages de ton téléphone, puis réessaie." : "Impossible d’activer les notifications pour l’instant. Réessaie plus tard.")
   }
   const setPref = async (k, v) => { const n = { ...pp, [k]: v }; setPp(n); await updatePrefs(n) }
   const [busy, setBusy] = useState(false)
@@ -75,7 +75,7 @@ export default function Account({ onBack }) {
   const deleteAccount = async () => {
     setBusy(true); setDelErr('')
     const { error } = await supabase.rpc('delete_my_account')
-    if (error) { console.error(error); setDelErr(`La suppression n'a pas pu être faite. Écris-nous à ${CONTACT} et nous la ferons pour toi.`); setBusy(false); return }
+    if (error) { console.error(error); setDelErr(`La suppression n’a pas pu être faite. Écris-nous à ${CONTACT} et nous la ferons pour toi.`); setBusy(false); return }
     await supabase.auth.signOut({ scope: 'local' })
   }
   const exportCsv = async () => {
@@ -122,7 +122,7 @@ export default function Account({ onBack }) {
     {subs.map((s) => (
       <div className="row" key={s.id}>
         <div className="info"><b>{s.name}</b>
-          <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu'au ${fmt(s.end_date)}` : ''}</small></div>
+          <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu’au ${fmt(s.end_date)}` : ''}</small></div>
         <button className="link" onClick={() => { setSubErr(''); setAskSub(s) }}>Supprimer</button>
       </div>
     ))}
@@ -137,8 +137,8 @@ export default function Account({ onBack }) {
         <div><label className="lbl" htmlFor="s-start">DÉBUT</label><input id="s-start" type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
         <div><label className="lbl" htmlFor="s-end">FIN (FACULTATIF)</label><input id="s-end" type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
       </div>
-      <button className="btn pink" onClick={addSub}>AJOUTER L'ABONNEMENT</button>
-      <small>L'abonnement est réparti sur sa période dans tes stats de dépenses.</small>
+      <button className="btn pink" onClick={addSub}>AJOUTER L’ABONNEMENT</button>
+      <small>L’abonnement est réparti sur sa période dans tes stats de dépenses.</small>
     </div>
   </>)
   else if (page === 'data') content = sub('MES DONNÉES', <>
@@ -149,20 +149,20 @@ export default function Account({ onBack }) {
   else if (page === 'notif') content = sub('NOTIFICATIONS', <>
     <p className="small left">Une notification par semaine au maximum, jamais de pub. Désactivées par défaut.</p>
     {!pushSupported() ? (
-      <p className="lg">{/iPhone|iPad/i.test(navigator.userAgent) && !isStandalone() ? "Sur iPhone, ajoute d'abord Dernier Rang à ton écran d'accueil, puis rouvre l'app depuis l'icône pour activer les notifications." : "Ton navigateur ne permet pas les notifications."}</p>
+      <p className="lg">{/iPhone|iPad/i.test(navigator.userAgent) && !isStandalone() ? "Sur iPhone, ajoute d’abord Dernier Rang à ton écran d’accueil, puis rouvre l’app depuis l’icône pour activer les notifications." : "Ton navigateur ne permet pas les notifications."}</p>
     ) : (<>
       <button className={'btn ' + (pp ? 'out' : 'pink')} onClick={togglePush} disabled={pp === null}>{pp ? 'DÉSACTIVER SUR CET APPAREIL' : 'ACTIVER SUR CET APPAREIL'}</button>
       {pmsg && <p className="small left" role="status">{pmsg}</p>}
       {pp && <div className="chips">
         <button type="button" className={'chip' + (pp.recap ? ' on' : '')} aria-pressed={!!pp.recap} onClick={() => setPref('recap', !pp.recap)}>Récap du mois</button>
-        <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} aria-pressed={!!pp.yearRecap} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d'année prêt</button>
+        <button type="button" className={'chip' + (pp.yearRecap ? ' on' : '')} aria-pressed={!!pp.yearRecap} onClick={() => setPref('yearRecap', !pp.yearRecap)}>Récap de fin d’année prêt</button>
         <button type="button" className={'chip' + (pp.inactivity ? ' on' : '')} aria-pressed={!!pp.inactivity} onClick={() => setPref('inactivity', !pp.inactivity)}>Rappel après 10 jours sans séance</button>
       </div>}
     </>)}
-    {!pushSupported() && !isStandalone() && /iPhone|iPad/i.test(navigator.userAgent) && <button className="btn pink" onClick={() => setInstall(true)}>Voir comment installer l'app</button>}
+    {!pushSupported() && !isStandalone() && /iPhone|iPad/i.test(navigator.userAgent) && <button className="btn pink" onClick={() => setInstall(true)}>Voir comment installer l’app</button>}
   </>)
   else if (page === 'help') content = sub('AIDE', <>
-    <button className="btn pink" onClick={() => setInstall(true)}>Installer l'app sur l'écran d'accueil</button>
+    <button className="btn pink" onClick={() => setInstall(true)}>Installer l’app sur l’écran d’accueil</button>
     <button className="btn out" onClick={() => setHelp(true)}>Comment ça marche</button>
     <button className="btn out" onClick={() => window.dispatchEvent(new Event('dr-tour'))}>Revoir le tutoriel</button>
     <a className="btn white contact" href={`mailto:${CONTACT}?subject=${encodeURIComponent('Dernier Rang : mon retour')}`}>Une idée, un bug ? Écris-nous</a>
@@ -184,18 +184,18 @@ export default function Account({ onBack }) {
       </div>
       <button className="btn out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
       <button className="del-link" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
-      <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d'OpenStreetMap, licence ODbL.</p>
+      <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d’OpenStreetMap, licence ODbL.</p>
     </div>
   )
   return (
     <>
       {content}
-      {askSub && <Confirm title="SUPPRIMER CET ABONNEMENT ?" name={`« ${askSub.name} »`} text="Il disparaîtra de tes abonnements et du calcul de tes dépenses." keep="GARDER L'ABONNEMENT" yes="Supprimer" busy={subBusy} error={subErr} onKeep={() => setAskSub(null)} onYes={delSub} />}
+      {askSub && <Confirm title="SUPPRIMER CET ABONNEMENT ?" name={`« ${askSub.name} »`} text="Il disparaîtra de tes abonnements et du calcul de tes dépenses." keep="GARDER L’ABONNEMENT" yes="Supprimer" busy={subBusy} error={subErr} onKeep={() => setAskSub(null)} onYes={delSub} />}
       {install && <InstallGuide onClose={() => setInstall(false)} />}
       {del === 1 && (
         <Modal title="SUPPRESSION DU COMPTE" onClose={() => setDel(0)}>
-          <p className="lg"><b>Tu veux vraiment supprimer ton compte ?</b></p>
-          <p className="lg">Pense à exporter tes séances avant (rubrique « Mes données »).</p>
+          <p className="lg"><b>Tu veux vraiment supprimer ton compte ?</b></p>
+          <p className="lg">Pense à exporter tes séances avant (rubrique « Mes données »).</p>
           <button className="btn pink" onClick={() => setDel(0)}>FAIRE DEMI-TOUR</button>
           <button className="btn danger" onClick={() => setDel(2)}>Oui, continuer</button>
         </Modal>
@@ -204,7 +204,7 @@ export default function Account({ onBack }) {
         <Modal title="ATTENTION" onClose={() => !busy && setDel(0)}>
           <p className="lg"><b>Ton compte va être supprimé.</b></p>
           <p className="lg">Cette action est <b>définitive</b>. Seront effacés immédiatement : toutes tes séances, notes et notes écrites, tes abonnements, ton cinéma habituel, ton compte et ton adresse e-mail.</p>
-          <p className="lg">Si tu t'es connecté avec Google, tu peux aussi retirer l'accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
+          <p className="lg">Si tu t’es connecté avec Google, tu peux aussi retirer l’accès de Dernier Rang depuis ton compte Google (myaccount.google.com, rubrique Sécurité, puis « Connexion via Google »).</p>
           {delErr && <p className="err" role="alert">{delErr}</p>}
           <button className="btn pink" disabled={busy} onClick={() => setDel(0)}>ANNULER</button>
           <button className="btn danger" disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>

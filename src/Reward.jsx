@@ -22,12 +22,12 @@ export default function Reward({ onClose, onStats }) {
         <img className="tour-logo" src="/logo-ticket.png" alt="Dernier Rang" />
         <div className="tour-emo">🎉</div>
         <h1>PREMIÈRE SÉANCE ENREGISTRÉE</h1>
-        <p><b>{row.title}</b> ouvre ton carnet. Bravo, le plus dur est fait !</p>
+        <p><b>{row.title}</b> ouvre ton carnet. Bravo, le plus dur est fait !</p>
         {unlocked.length > 0 && <div className="rw-box"><small>BADGE DÉBLOQUÉ</small>{unlocked.map((f) => <b key={f.n}>{f.e} {f.n}</b>)}</div>}
         {habitue && <div className="rw-box"><small>PROCHAIN BADGE : {habitue.e} {habitue.n.toUpperCase()}</small>
           <div className="prog"><i style={{ width: `${(1 / habitue.levels[0]) * 100}%` }} /></div>
           <small>1 / {habitue.levels[0]} séances</small></div>}
-        <p className="small">Tes stats du mois sont déjà à jour : elles s'enrichissent à chaque séance.</p>
+        <p className="small">Tes stats du mois sont déjà à jour : elles s’enrichissent à chaque séance.</p>
         <div className="tour-btns">
           <button className="btn out" onClick={onClose}>Continuer</button>
           <button className="btn pink" onClick={onStats}>Voir mes stats</button>

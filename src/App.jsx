@@ -41,7 +41,7 @@ export default function App() {
   const [pathLegal, setPathLegal] = useState(() => PAGE_BY_SLUG[window.location.pathname.slice(1).replace(/\/$/, '')] || null)
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session) { // session révoquée côté serveur (ex. déconnexion ailleurs) : on repart proprement sur l'écran de connexion
+      if (data.session) { // session révoquée côté serveur (ex. déconnexion ailleurs) : on repart proprement sur l’écran de connexion
         const { error } = await supabase.auth.getUser()
         if (error && [400, 401, 403].includes(error.status)) { await supabase.auth.signOut({ scope: 'local' }); return setSession(null) }
       }
@@ -55,11 +55,11 @@ export default function App() {
     setFlagUser(session?.user?.id)
     if (tourEligible(created)) setTour(true)
   }, [session])
-  useEffect(() => { // « Revoir le tutoriel » depuis Mon compte
+  useEffect(() => { // « Revoir le tutoriel » depuis Mon compte
     const f = () => { setView(null); setTab('seances'); setTour(true) }
     window.addEventListener('dr-tour', f); return () => window.removeEventListener('dr-tour', f)
   }, [])
-  // Bouton « retour » du téléphone / du navigateur : chaque écran ouvert (onglet hors Séances, compte, ajout, récap, mentions) ajoute une entrée à l'historique avec sa propre adresse ; « retour » ferme l'écran du dessus au lieu de quitter l'appli.
+  // Bouton « retour » du téléphone / du navigateur : chaque écran ouvert (onglet hors Séances, compte, ajout, récap, mentions) ajoute une entrée à l’historique avec sa propre adresse ; « retour » ferme l’écran du dessus au lieu de quitter l’appli.
   const ent = useRef({})
   const tabRef = useRef(tab)
   tabRef.current = tab
@@ -74,7 +74,7 @@ export default function App() {
     ({ legal: () => setLegal(null), view: () => setView(null), adding: () => setAdding(false), editing: () => setEditing(null) })[kind]()
     replaceUrl(TAB_URL[tabRef.current] || '/')
   }
-  useEffect(() => { // un écran fermé autrement que par « retour » retire son entrée de l'historique
+  useEffect(() => { // un écran fermé autrement que par « retour » retire son entrée de l’historique
     const on = { legal: !!legal, view: !!view, adding, editing: !!editing, tab: tab !== 'seances' }
     for (const k of Object.keys(on)) if (!on[k] && ent.current[k]) { release(ent.current[k]); ent.current[k] = null }
   })

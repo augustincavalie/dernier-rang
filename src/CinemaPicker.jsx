@@ -53,7 +53,7 @@ export default function CinemaPicker({ value, onChange }) {
           {recent.length > 0 && <div className="chips">{recent.map(([id, n]) => <button type="button" key={id} className="chip" onClick={() => onChange(id)}>{n}</button>)}</div>}
           <input aria-label="Rechercher un cinéma" autoComplete="off" placeholder="Rechercher un cinéma (nom ou ville)" value={q} onChange={(e) => setQ(e.target.value)} />
           {res.map((r) => <button type="button" key={r.osm_id} className="res" disabled={busy} onClick={() => pick(r)}>{r.name} <small>{[r.marque, r.com_nom].filter(Boolean).join(' · ')}</small></button>)}
-          {norm(q).length >= 2 && res.length === 0 && <p className="small">Aucun résultat. Essaie le nom de la ville ou de l'enseigne.</p>}
+          {norm(q).length >= 2 && res.length === 0 && <p className="small">Aucun résultat. Essaie le nom de la ville ou de l’enseigne.</p>}
         </>
       )}
     </div>

@@ -2,24 +2,24 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { flagGet, flagSet } from './flags'
 import { useDialog } from './dialog'
 
-// Petit tutoriel à la première ouverture : écrans « comme dans un jeu », on peut passer à tout moment.
+// Petit tutoriel à la première ouverture : écrans « comme dans un jeu », on peut passer à tout moment.
 const KEY = 'dr-tour-done'
 export const tourSeen = () => flagGet(KEY)
 const markSeen = () => flagSet(KEY)
 
 const STEPS = [
-  { tab: 'seances', logo: true, title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l'appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
+  { tab: 'seances', logo: true, title: 'Bienvenue sur Dernier Rang', text: "Ton carnet de séances de cinéma. Tu ajoutes tes films avec le bouton +, et l’appli te donne des stats, des badges et un récap. On fait un petit tour ?" },
   { tab: 'seances', target: '.nav button:nth-child(1)', title: 'Tes séances', text: "Ton carnet : toutes tes séances, mois par mois. Touche une séance pour voir le détail, glisse-la vers la gauche pour la supprimer." },
-  { tab: 'toi', target: '.nav button:nth-child(2)', title: 'Pour toi', text: "Les films à l'affiche et bientôt en salle qui correspondent à tes goûts. Plus tu ajoutes de séances, plus c'est précis." },
-  { tab: 'seances', target: '.nav .plus', title: 'Le bouton +', text: "C'est ici que tu ajoutes une séance : le film, le cinéma, la date et, si tu veux, le prix et une note. Pas besoin de le faire maintenant." },
-  { tab: 'stats', target: '.nav button:nth-child(4)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story. Ton récap de fin d'année t'attend en bas de la page." },
+  { tab: 'toi', target: '.nav button:nth-child(2)', title: 'Pour toi', text: "Les films à l’affiche et bientôt en salle qui correspondent à tes goûts. Plus tu ajoutes de séances, plus c’est précis." },
+  { tab: 'seances', target: '.nav .plus', title: 'Le bouton +', text: "C’est ici que tu ajoutes une séance : le film, le cinéma, la date et, si tu veux, le prix et une note. Pas besoin de le faire maintenant." },
+  { tab: 'stats', target: '.nav button:nth-child(4)', title: 'Tes stats', text: "Séances du mois, temps passé en salle, genres, cinémas… Tu peux aussi partager ton mois en story. Ton récap de fin d’année t’attend en bas de la page." },
   { tab: 'badges', target: '.nav button:nth-child(5)', title: 'Tes badges', text: "Plus tu vas au cinéma, plus tu en débloques. Chaque badge te montre où tu en es." },
-  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, l'écran d'accueil et les notifications. Ensuite, tu ajoutes ta première séance quand tu veux." },
+  { tab: 'seances', target: '.start-card', needs: 'start', title: 'Voilà comment bien démarrer', text: "Ton cinéma habituel, ton abonnement, l’écran d’accueil et les notifications. Ensuite, tu ajoutes ta première séance quand tu veux." },
 ]
 
 export default function Tour({ onTab, onClose }) {
   const [i, setI] = useState(0)
-  const hasStart = useRef(false) // l'étape « profil » n'est gardée que si la carte « Bien démarrer » existe
+  const hasStart = useRef(false) // l’étape « profil » n’est gardée que si la carte « Bien démarrer » existe
   if (window.drStartVisible) hasStart.current = true
   const list = hasStart.current ? STEPS : STEPS.filter((x) => x.needs !== 'start')
   const [rect, setRect] = useState(null)
@@ -51,7 +51,7 @@ export default function Tour({ onTab, onClose }) {
         <div className="tour-dots" aria-hidden="true">{list.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
         <div className="tour-btns">
           {i > 0 && <button className="btn out" onClick={() => setI(i - 1)}>Retour</button>}
-          <button className="btn pink" onClick={() => last ? finish() : setI(i + 1)}>{last ? "C'est parti !" : 'Suivant'}</button>
+          <button className="btn pink" onClick={() => last ? finish() : setI(i + 1)}>{last ? "C’est parti !" : 'Suivant'}</button>
         </div>
       </div>
     </div>

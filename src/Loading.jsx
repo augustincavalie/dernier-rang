@@ -1,4 +1,4 @@
-// Écran d'attente ou d'échec d'une page (au lieu d'un écran vide)
+// Écran d’attente ou d’échec d’une page (au lieu d’un écran vide)
 export default function Loading({ error, onRetry }) {
   return (
     <div className="page">

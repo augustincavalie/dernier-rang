@@ -39,7 +39,7 @@ export default function AddScreening({ onClose, initial }) {
   const dirty = !leaving.current && (q.trim() !== '' || snap() !== base.current)
   const dirtyRef = useRef(false)
   dirtyRef.current = dirty
-  useEffect(() => { // « retour » du navigateur : on demande confirmation si des données sont saisies
+  useEffect(() => { // « retour » du navigateur : on demande confirmation si des données sont saisies
     setGuard(() => {
       if (askRef.current) { setAsk(false); return true }
       if (dirtyRef.current && !leaving.current) { setAsk(true); return true }
@@ -51,7 +51,7 @@ export default function AddScreening({ onClose, initial }) {
     const price = +String(newSub.price).replace(',', '.')
     if (!newSub.name.trim() || newSub.price === '' || !(price >= 0)) { setNewSub({ ...newSub, err: 'Indique le nom et le tarif.' }); return }
     const { data, error } = await supabase.from('subscriptions').insert({ name: newSub.name.trim(), price, period: newSub.period, start_date: today() }).select('id,name,start_date,end_date').single()
-    if (error) { setNewSub({ ...newSub, err: "Impossible d'enregistrer l'abonnement pour le moment." }); return }
+    if (error) { setNewSub({ ...newSub, err: "Impossible d’enregistrer l’abonnement pour le moment." }); return }
     setSubs((x) => [...x, data]); set('subscription_id', data.id); setNewSub(null)
   }
 
@@ -62,7 +62,7 @@ export default function AddScreening({ onClose, initial }) {
       if (initial) return
       const { data: last } = await supabase.from('screenings').select('cinema_id,language,format,subscription_id,price_paid').order('created_at', { ascending: false }).limit(1)
       const t = today(), active = (sb || []).filter((x) => x.start_date <= t && (!x.end_date || x.end_date >= t))
-      // abonnement : celui de la dernière séance s'il est encore actif, sinon le seul abonnement actif
+      // abonnement : celui de la dernière séance s’il est encore actif, sinon le seul abonnement actif
       const sub = active.find((x) => x.id === last?.[0]?.subscription_id)?.id || (active.length === 1 ? active[0].id : '')
       if (last?.[0]) setF((p) => ({ ...p, cinema_id: last[0].cinema_id || '', language: last[0].language, format: last[0].format || 'Normale', subscription_id: sub, price_paid: !sub && !last[0].subscription_id && +last[0].price_paid > 0 ? String(last[0].price_paid) : '' }))
       else if (sub) setF((p) => ({ ...p, subscription_id: sub }))
@@ -93,7 +93,7 @@ export default function AddScreening({ onClose, initial }) {
     setErr(''); setSaving(true)
     const row = { ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null }
     const { error } = initial ? await supabase.from('screenings').update(row).eq('id', initial.id) : await supabase.from('screenings').insert(row)
-    if (error) { console.error(error); setErr("Impossible d'enregistrer la séance. Vérifie ta connexion puis réessaie."); setSaving(false); return }
+    if (error) { console.error(error); setErr("Impossible d’enregistrer la séance. Vérifie ta connexion puis réessaie."); setSaving(false); return }
     leaving.current = true
     onClose(true)
   }
@@ -125,7 +125,7 @@ export default function AddScreening({ onClose, initial }) {
       <select aria-label="Offre ou abonnement" value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
       {!newSub && <button type="button" className="link" onClick={() => setNewSub({ name: '', price: '', period: 'mois' })}>+ Ajouter un abonnement</button>}
       {newSub && <div className="inline-sub">
-        <label className="lbl" htmlFor="n-name">NOM DE L'ABONNEMENT</label><input id="n-name" placeholder="Ex. : ma carte illimitée" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
+        <label className="lbl" htmlFor="n-name">NOM DE L’ABONNEMENT</label><input id="n-name" placeholder="Ex. : ma carte illimitée" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
         <div className="two"><div><label className="lbl" htmlFor="n-price">TARIF (€)</label><input id="n-price" inputMode="decimal" placeholder="0,00" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} /></div>
           <div><label className="lbl" htmlFor="n-period">PÉRIODE</label><select id="n-period" value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div></div>
         {newSub.err && <p className="err" role="alert">{newSub.err}</p>}
@@ -140,7 +140,7 @@ export default function AddScreening({ onClose, initial }) {
       {err && <p className="err box" role="alert">{err}</p>}
       <button className="btn pink" onClick={save} disabled={saving}>{saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LA SÉANCE'}</button>
       {ask && (
-        <Modal title="QUITTER SANS ENREGISTRER ?" onClose={() => setAsk(false)} noHistory>
+        <Modal title="QUITTER SANS ENREGISTRER ?" onClose={() => setAsk(false)} noHistory>
           <p className="lg">Ce que tu as saisi pour cette séance sera perdu.</p>
           <div className="two"><button type="button" className="btn pink" onClick={() => setAsk(false)}>CONTINUER</button><button type="button" className="btn danger" onClick={leave}>Quitter</button></div>
         </Modal>

@@ -1,6 +1,6 @@
 import Modal from './Modal'
 
-// Fenêtre de confirmation aux couleurs de l'appli (remplace les fenêtres grises du navigateur).
+// Fenêtre de confirmation aux couleurs de l’appli (remplace les fenêtres grises du navigateur).
 export default function Confirm({ title, name, text, keep, yes, busy, error, onKeep, onYes }) {
   return (
     <Modal title={title} onClose={() => !busy && onKeep()}>

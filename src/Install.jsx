@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Modal from './Modal'
 import { flagGet, flagSet, legacyGet } from './flags'
 
-// Android/Chrome propose parfois l'installation en un clic : on garde l'événement pour le bouton.
+// Android/Chrome propose parfois l’installation en un clic : on garde l’événement pour le bouton.
 let deferred = null
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e })
@@ -32,34 +32,34 @@ export default function InstallGuide({ onClose, first }) {
   }
   const close = () => { markInstallSeen(); onClose() }
   return (
-    <Modal title="Installer l'app" onClose={close}>
-      <p className="lg">{first ? 'Bienvenue ! ' : ''}Ajoute Dernier Rang à ton écran d'accueil : il s'ouvre comme une vraie app, en plein écran, sans barre de navigateur.</p>
+    <Modal title="Installer l’app" onClose={close}>
+      <p className="lg">{first ? 'Bienvenue ! ' : ''}Ajoute Dernier Rang à ton écran d’accueil : il s’ouvre comme une vraie app, en plein écran, sans barre de navigateur.</p>
       <div className="chips">
         <button type="button" className={'chip' + (os === 'ios' ? ' on' : '')} aria-pressed={os === 'ios'} onClick={() => setOs('ios')}>iPhone</button>
         <button type="button" className={'chip' + (os === 'android' ? ' on' : '')} aria-pressed={os === 'android'} onClick={() => setOs('android')}>Android</button>
       </div>
       {os === 'ios' ? (
         <ol className="isteps">
-          <li><b>Ouvre www.dernier-rang.fr dans Safari.</b> Pas dans Snapchat, Instagram ou X : l'installation ne marche que depuis Safari.</li>
-          <li>Appuie sur le bouton <b>Partager</b> {SHARE} (le carré avec une flèche vers le haut), en bas de l'écran.</li>
-          <li>Fais défiler le menu et appuie sur <b>« Sur l'écran d'accueil »</b>.</li>
-          <li>Appuie sur <b>« Ajouter »</b> en haut à droite. L'icône apparaît sur ton écran d'accueil.</li>
-          <li>Ouvre l'app depuis cette icône. Tu devras te <b>reconnecter une fois</b> : c'est normal.</li>
+          <li><b>Ouvre www.dernier-rang.fr dans Safari.</b> Pas dans Snapchat, Instagram ou X : l’installation ne marche que depuis Safari.</li>
+          <li>Appuie sur le bouton <b>Partager</b> {SHARE} (le carré avec une flèche vers le haut), en bas de l’écran.</li>
+          <li>Fais défiler le menu et appuie sur <b>« Sur l’écran d’accueil »</b>.</li>
+          <li>Appuie sur <b>« Ajouter »</b> en haut à droite. L’icône apparaît sur ton écran d’accueil.</li>
+          <li>Ouvre l’app depuis cette icône. Tu devras te <b>reconnecter une fois</b> : c’est normal.</li>
         </ol>
       ) : (
         <>
           {deferred && !done && <button className="btn pink" onClick={install}>Installer maintenant</button>}
-          {done && <p className="lg"><b>C'est installé !</b> Retrouve Dernier Rang sur ton écran d'accueil.</p>}
+          {done && <p className="lg"><b>C’est installé !</b> Retrouve Dernier Rang sur ton écran d’accueil.</p>}
           <ol className="isteps">
             <li><b>Ouvre www.dernier-rang.fr dans Chrome.</b></li>
             <li>Appuie sur le menu <b>⋮</b> en haut à droite.</li>
-            <li>Choisis <b>« Installer l'application »</b> (ou « Ajouter à l'écran d'accueil »).</li>
-            <li>Confirme avec <b>« Installer »</b>. L'icône apparaît sur ton écran d'accueil.</li>
-            <li>Ouvre l'app depuis cette icône. Tu devras te <b>reconnecter une fois</b> : c'est normal.</li>
+            <li>Choisis <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).</li>
+            <li>Confirme avec <b>« Installer »</b>. L’icône apparaît sur ton écran d’accueil.</li>
+            <li>Ouvre l’app depuis cette icône. Tu devras te <b>reconnecter une fois</b> : c’est normal.</li>
           </ol>
         </>
       )}
-      <button className={first ? 'btn out' : 'btn pink'} onClick={close}>{first ? 'Plus tard' : "J'ai compris"}</button>
+      <button className={first ? 'btn out' : 'btn pink'} onClick={close}>{first ? 'Plus tard' : "J’ai compris"}</button>
       {first && <p className="small">Tu pourras retrouver ce guide dans Mon compte, rubrique Aide.</p>}
     </Modal>
   )

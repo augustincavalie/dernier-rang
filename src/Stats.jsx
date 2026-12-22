@@ -22,7 +22,7 @@ const Bars = ({ items, total, limit, color }) => (
 )
 const Actors = ({ items, cnt }) => {
   const [more, setMore] = useState(false)
-  if (!items.length) return <p className="empty">Aucun acteur ne revient dans plusieurs de tes films pour l'instant.</p>
+  if (!items.length) return <p className="empty">Aucun acteur ne revient dans plusieurs de tes films pour l’instant.</p>
   const shown = more ? items.slice(0, 50) : items.slice(0, 10)
   return <><List items={shown.map(([k, v]) => [k, `${v} films`])} />
     {items.length > 10 && !more && <button className="link" onClick={() => setMore(true)}>Voir plus</button>}
@@ -48,7 +48,7 @@ export default function Stats({ onAdd, onRecap }) {
       const rows = data || []
       setAll(rows)
       const missing = rows.filter((r) => (!r.original_language || r.actors == null || r.vote_count == null) && r.tmdb_id && !tried.has(r.id)).slice(0, 40)
-      missing.forEach((r) => tried.add(r.id)) // un film introuvable chez TMDB n'est pas redemandé à chaque visite
+      missing.forEach((r) => tried.add(r.id)) // un film introuvable chez TMDB n’est pas redemandé à chaque visite
       const enrich = async (r) => {
         try {
           const d = await (await fetch(`https://api.themoviedb.org/3/movie/${r.tmdb_id}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=fr-FR&append_to_response=credits`)).json()
@@ -57,7 +57,7 @@ export default function Stats({ onAdd, onRecap }) {
           Object.assign(r, upd)
         } catch (e) { console.error(e) }
       }
-      const queue = [...missing] // 4 films à la fois au lieu d'un par un
+      const queue = [...missing] // 4 films à la fois au lieu d’un par un
       await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { while (queue.length) await enrich(queue.shift()) }))
       if (missing.length) setAll([...rows])
     })
@@ -118,7 +118,7 @@ export default function Stats({ onAdd, onRecap }) {
         genres: genres.map(([g, v]) => [g, Math.round((v / n) * 100)]), days,
       })
       await shareStory(blob, `dernier-rang-${key}.png`)
-    } catch (e) { console.error(e); setStoryErr("Impossible de créer l'image pour le moment. Réessaie dans un instant.") }
+    } catch (e) { console.error(e); setStoryErr("Impossible de créer l’image pour le moment. Réessaie dans un instant.") }
     setBusy(false)
   }
   const cnt = (v) => `${v} séance${v > 1 ? 's' : ''}`

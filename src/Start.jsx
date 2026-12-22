@@ -8,8 +8,8 @@ import { pushSupported, currentSubscription, enablePush } from './push'
 
 const today = todayLocal
 
-// Carte « Bien démarrer » : cinéma habituel, abonnement, écran d'accueil et notifications (les deux derniers seulement si l'appareil le permet).
-// La première séance n'est pas une étape : une fois tout configuré, un message de félicitations l'invite à l'ajouter quand l'utilisateur veut.
+// Carte « Bien démarrer » : cinéma habituel, abonnement, écran d’accueil et notifications (les deux derniers seulement si l’appareil le permet).
+// La première séance n’est pas une étape : une fois tout configuré, un message de félicitations l’invite à l’ajouter quand l’utilisateur veut.
 export default function Start({ hasScreening, onAdd, onVisible }) {
   const [user, setUser] = useState(null)
   const [subs, setSubs] = useState(null)
@@ -48,19 +48,19 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
     const price = +String(f.price).replace(',', '.')
     if (!f.name.trim() || !(price >= 0) || f.price === '') { setMsg('Indique le nom et le tarif.'); return }
     const { error } = await supabase.from('subscriptions').insert({ name: f.name.trim(), price, period: f.period, start_date: today() })
-    if (error) { setMsg("Impossible d'enregistrer l'abonnement pour le moment."); return }
+    if (error) { setMsg("Impossible d’enregistrer l’abonnement pour le moment."); return }
     setOpen(null); setMsg(''); setF({ name: '', price: '', period: 'mois' }); load()
   }
   const activate = async () => {
     setPmsg('')
     const r = await enablePush({ inactivity: true, recap: true, yearRecap: true })
     if (r.ok) { setPushOn(true); setOpen(null) }
-    else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l'app : tu pourras les activer plus tard dans Mon compte." : "Impossible de les activer pour l'instant. Tu pourras réessayer dans Mon compte.")
+    else setPmsg(r.reason === 'denied' ? "Les notifications sont bloquées pour l’app : tu pourras les activer plus tard dans Mon compte." : "Impossible de les activer pour l’instant. Tu pourras réessayer dans Mon compte.")
   }
   const info = {
     1: ['Ton cinéma habituel', d1 ? favName || '…' : 'Il sera proposé à chaque nouvelle séance'],
-    2: ['Ton abonnement', d2 ? (subs[0]?.name || "Pas d'abonnement") : 'Carte illimitée, pass… ou aucun'],
-    3: ["Ajoute l'app à ton écran d'accueil", d3 ? 'Fait' : "Pour l'ouvrir comme une vraie app"],
+    2: ['Ton abonnement', d2 ? (subs[0]?.name || "Pas d’abonnement") : 'Carte illimitée, pass… ou aucun'],
+    3: ["Ajoute l’app à ton écran d’accueil", d3 ? 'Fait' : "Pour l’ouvrir comme une vraie app"],
     4: ['Active les notifications', d4 ? (pushOn ? 'Activées' : 'Plus tard, dans Mon compte') : 'Ton récap du mois et un coucou si tu oublies le ciné'],
   }
   const go = (n) => { setMsg(''); setPmsg(''); n === 3 ? setGuide(true) : setOpen(n) }
@@ -88,7 +88,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
         <CinemaPicker value={favId} onChange={async (id) => { await setMeta({ favorite_cinema_id: id || null }); if (id) setOpen(null) }} />
       </Modal>}
       {open === 4 && <Modal title="NOTIFICATIONS" onClose={() => setOpen(null)}>
-        <p className="small left">Ton récap du mois, le récap de fin d'année et un coucou si tu oublies le cinéma. Une notification par semaine au maximum, désactivable à tout moment dans Mon compte.</p>
+        <p className="small left">Ton récap du mois, le récap de fin d’année et un coucou si tu oublies le cinéma. Une notification par semaine au maximum, désactivable à tout moment dans Mon compte.</p>
         {pmsg && <p className="err" role="alert">{pmsg}</p>}
         <button className="btn pink" onClick={activate}>Activer les notifications</button>
         <button className="btn out" onClick={async () => { await setMeta({ notif_skipped: true }); setOpen(null) }}>Plus tard</button>
@@ -102,7 +102,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
         </div>
         {msg && <p className="err" role="alert">{msg}</p>}
         <button className="btn pink" onClick={saveSub}>Enregistrer</button>
-        <button className="btn out" onClick={async () => { await setMeta({ no_subscription: true }); setOpen(null) }}>Je n'ai pas d'abonnement</button>
+        <button className="btn out" onClick={async () => { await setMeta({ no_subscription: true }); setOpen(null) }}>Je n’ai pas d’abonnement</button>
       </Modal>}
     </section>
   )

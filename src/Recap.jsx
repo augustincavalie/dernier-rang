@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 
 export const RECAP_YEAR = 2027 // année du prochain récap (sortie en décembre)
 
-// Carte d'entrée, en bas de la page Stats
+// Carte d’entrée, en bas de la page Stats
 export function RecapCard({ onOpen }) {
   return (
     <button className="recap-card" onClick={onOpen}>
