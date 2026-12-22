@@ -30,6 +30,7 @@ const Actors = ({ items, cnt }) => {
 }
 const List = ({ items }) => <div>{items.map(([k, v]) => <div className="li" key={k}><span>{k}</span><b>{v}</b></div>)}</div>
 
+const tried = new Set() // films déjà tentés pendant cette session
 export default function Stats({ onAdd, onRecap }) {
   const [all, setAll] = useState(null)
   const [loadErr, setLoadErr] = useState(false)
@@ -46,8 +47,9 @@ export default function Stats({ onAdd, onRecap }) {
       setLoadErr(false)
       const rows = data || []
       setAll(rows)
-      const missing = rows.filter((r) => (!r.original_language || r.actors == null || r.vote_count == null) && r.tmdb_id).slice(0, 40)
-      for (const r of missing) {
+      const missing = rows.filter((r) => (!r.original_language || r.actors == null || r.vote_count == null) && r.tmdb_id && !tried.has(r.id)).slice(0, 40)
+      missing.forEach((r) => tried.add(r.id)) // un film introuvable chez TMDB n'est pas redemandé à chaque visite
+      const enrich = async (r) => {
         try {
           const d = await (await fetch(`https://api.themoviedb.org/3/movie/${r.tmdb_id}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=fr-FR&append_to_response=credits`)).json()
           const upd = { directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || 'xx', actors: actorsOf(d.credits), vote_average: d.vote_average ?? null, vote_count: d.vote_count ?? null }
@@ -55,6 +57,8 @@ export default function Stats({ onAdd, onRecap }) {
           Object.assign(r, upd)
         } catch (e) { console.error(e) }
       }
+      const queue = [...missing] // 4 films à la fois au lieu d'un par un
+      await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { while (queue.length) await enrich(queue.shift()) }))
       if (missing.length) setAll([...rows])
     })
     supabase.from('subscriptions').select('*').then(({ data }) => setSubs(data || []))
