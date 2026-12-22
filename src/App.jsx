@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import Login from './Login'
 import History from './History'
@@ -55,30 +55,49 @@ export default function App() {
     const f = () => { setView(null); setTab('seances'); setTour(true) }
     window.addEventListener('dr-tour', f); return () => window.removeEventListener('dr-tour', f)
   }, [])
+  // Bouton « retour » du téléphone / du navigateur : chaque écran ouvert (compte, ajout, récap, mentions, onglet hors Séances) ajoute une entrée à l'historique, et « retour » ferme l'écran du dessus au lieu de quitter l'appli.
+  const st = useRef({})
+  st.current = { legal, editing, adding, view, tab }
+  const pushed = useRef(0)
+  const closeTop = () => {
+    const s = st.current
+    if (s.legal) setLegal(null)
+    else if (s.editing) setEditing(null)
+    else if (s.adding) setAdding(false)
+    else if (s.view) setView(null)
+    else if (s.tab !== 'seances') setTab('seances')
+  }
+  const openScreen = (fn) => { window.history.pushState({ dr: 1 }, ''); pushed.current += 1; fn() }
+  const back = () => { if (pushed.current > 0) window.history.back(); else closeTop() }
+  const goTab = (t) => { if (t === tab) return; if (tab === 'seances') openScreen(() => setTab(t)); else if (t === 'seances') back(); else setTab(t) }
+  useEffect(() => {
+    const f = () => { if (pushed.current > 0) pushed.current -= 1; closeTop() }
+    window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
   if (session === undefined) return <div className="splash"><img src="/logo-ticket.png" alt="Dernier Rang" width="260" height="115" /></div>
   if (!session) return <Login />
-  if (legal) return <><Brand /><Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} /></>
-  if (view === 'recap') return <><Brand /><Recap onBack={() => setView(null)} /></>
-  if (view === 'account') return <><Brand /><Account onBack={() => setView(null)} /></>
-  if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { setEditing(null); if (saved) setVersion((v) => v + 1) }} /></>
-  if (adding) return <><Brand /><AddScreening onClose={(saved) => { setAdding(false); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
+  if (legal) return <><Brand /><Legal page={legal} onBack={back} onOpen={setLegal} /></>
+  if (view === 'recap') return <><Brand /><Recap onBack={back} /></>
+  if (view === 'account') return <><Brand /><Account onBack={back} /></>
+  if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { back(); if (saved) setVersion((v) => v + 1) }} /></>
+  if (adding) return <><Brand /><AddScreening onClose={(saved) => { back(); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
   return (
     <div className="app">
-      {reward && <Reward onClose={() => setReward(false)} onStats={() => { setReward(false); setTab('stats') }} />}
+      {reward && <Reward onClose={() => setReward(false)} onStats={() => { setReward(false); goTab('stats') }} />}
       {tour && <Tour onTab={setTab} onClose={() => setTour(false)} />}
-      <Brand onAccount={() => setView('account')} />
+      <Brand onAccount={() => openScreen(() => setView('account'))} />
       <main>
-        {tab === 'seances' && <History key={version} onAccount={() => setView('account')} onEdit={setEditing} onReco={() => setTab('toi')} onAdd={() => setAdding(true)} />}
+        {tab === 'seances' && <History key={version} onAccount={() => openScreen(() => setView('account'))} onEdit={(r) => openScreen(() => setEditing(r))} onReco={() => goTab('toi')} onAdd={() => openScreen(() => setAdding(true))} />}
         {tab === 'toi' && <Recos />}
-        {tab === 'stats' && <Stats key={version} onAdd={() => setAdding(true)} onRecap={() => setView('recap')} />}
+        {tab === 'stats' && <Stats key={version} onAdd={() => openScreen(() => setAdding(true))} onRecap={() => openScreen(() => setView('recap'))} />}
         {tab === 'badges' && <Badges key={version} />}
-        <LegalFooter onOpen={setLegal} />
+        <LegalFooter onOpen={(p) => openScreen(() => setLegal(p))} />
       </main>
       <nav className="nav">
         {TABS.map(([id, label]) => id === 'add'
-          ? <button key={id} className="plus" onClick={() => setAdding(true)} aria-label="Ajouter une séance">+</button>
-          : <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{ICONS[id]}<span>{label}</span></button>)}
+          ? <button key={id} className="plus" onClick={() => openScreen(() => setAdding(true))} aria-label="Ajouter une séance">+</button>
+          : <button key={id} className={tab === id ? 'on' : ''} onClick={() => goTab(id)}>{ICONS[id]}<span>{label}</span></button>)}
       </nav>
     </div>
   )
