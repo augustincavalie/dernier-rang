@@ -23,6 +23,7 @@ export default function AddScreening({ onClose, initial }) {
   const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language, actors: initial.actors, vote_average: initial.vote_average, vote_count: initial.vote_count } : null)
   const [cinemas, setCinemas] = useState([])
   const [err, setErr] = useState('')
+  const [saving, setSaving] = useState(false)
   const [subs, setSubs] = useState([])
   const [f, setF] = useState(initial ? { seen_on: initial.seen_on, seen_time: (initial.seen_time || '20:00').slice(0, 5), cinema_id: initial.cinema_id || '', language: initial.language, format: initial.format || 'Normale', subscription_id: initial.subscription_id || '', price_paid: initial.price_paid ? String(initial.price_paid) : '', with_who: initial.with_who, rating: initial.rating, notes: initial.notes || '' } : { seen_on: today(), seen_time: '20:00', cinema_id: '', language: null, format: 'Normale', subscription_id: '', price_paid: '', with_who: null, rating: null, notes: '' })
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
@@ -75,9 +76,12 @@ export default function AddScreening({ onClose, initial }) {
   }
   const save = async () => {
     if (!film || !f.cinema_id) { setErr('Choisis un film et un cinéma.'); return }
+    if (saving) return
+    setErr(''); setSaving(true)
     const row = { ...film, ...f, price_paid: +f.price_paid || 0, notes: f.notes || null, subscription_id: f.subscription_id || null }
     const { error } = initial ? await supabase.from('screenings').update(row).eq('id', initial.id) : await supabase.from('screenings').insert(row)
-    error ? setErr(error.message) : onClose(true)
+    if (error) { console.error(error); setErr("Impossible d'enregistrer la séance. Vérifie ta connexion puis réessaie."); setSaving(false); return }
+    onClose(true)
   }
 
   return (
@@ -117,8 +121,8 @@ export default function AddScreening({ onClose, initial }) {
       <h2>TON RETOUR</h2>
       <div className="chips">{[1,2,3,4,5,6,7,8,9,10].map((n) => <button type="button" key={n} className={'dot' + (f.rating === n ? ' on' : '')} onClick={() => set('rating', f.rating === n ? null : n)}>{n}</button>)}</div>
       <textarea aria-label="Ton avis" rows="3" placeholder="Ton avis, une réplique, une émotion…" value={f.notes} onChange={(e) => set('notes', e.target.value)} />
-      {err && <p className="err">{err}</p>}
-      <button className="btn pink" onClick={save}>ENREGISTRER LA SÉANCE</button>
+      {err && <p className="err box" role="alert">{err}</p>}
+      <button className="btn pink" onClick={save} disabled={saving}>{saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LA SÉANCE'}</button>
     </div>
   )
 }
