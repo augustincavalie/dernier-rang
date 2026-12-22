@@ -4,6 +4,7 @@ import Modal from './Modal'
 import { getRecos } from './reco'
 import Start from './Start'
 import Confirm from './Confirm'
+import Loading from './Loading'
 import { parseDay } from './utils'
 
 const month = (d) => parseDay(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
@@ -14,13 +15,14 @@ const eur = (x) => Number(x || 0).toFixed(2).replace('.', ',') + ' €'
 export default function History({ onAccount, onEdit, onReco, onAdd }) {
   const [startOn, setStartOn] = useState(false)
   const [rows, setRows] = useState(null)
+  const [loadErr, setLoadErr] = useState(false)
   const [open, setOpen] = useState(null)
   const [recos, setRecos] = useState(null)
   const [swiped, setSwiped] = useState(null)
   const [drag, setDrag] = useState({ id: null, dx: 0 })
   const t = useRef(null)
   const load = () => supabase.from('screenings').select('*, cinemas(name), subscriptions(name)')
-    .order('seen_on', { ascending: false }).order('seen_time', { ascending: false }).then(({ data }) => setRows(data || []))
+    .order('seen_on', { ascending: false }).order('seen_time', { ascending: false }).then(({ data, error }) => { if (error) { console.error(error); setLoadErr(true) } else { setLoadErr(false); setRows(data || []) } })
   useEffect(() => { load() }, [])
   useEffect(() => {
     if (rows && rows[0] && Math.floor((Date.now() - parseDay(rows[0].seen_on)) / 86400000) >= 10) getRecos(rows).then(setRecos).catch(() => {})
@@ -53,7 +55,7 @@ export default function History({ onAccount, onEdit, onReco, onAdd }) {
     if (swiped) { setSwiped(null); return }
     setOpen(r)
   }
-  if (!rows) return null
+  if (!rows) return <Loading error={loadErr} onRetry={() => { setLoadErr(false); load() }} />
   const groups = rows.reduce((a, r) => { const k = month(r.seen_on); (a[k] = a[k] || []).push(r); return a }, {})
   const days = rows[0] ? Math.floor((Date.now() - parseDay(rows[0].seen_on)) / 86400000) : 0
   const info = open ? [

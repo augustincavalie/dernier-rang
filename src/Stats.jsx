@@ -4,6 +4,7 @@ import Modal from './Modal'
 import { makeStory, shareStory } from './storyImage'
 import { actorsOf } from './tmdb'
 import { RecapCard } from './Recap'
+import Loading from './Loading'
 import { parseDay } from './utils'
 
 const first = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
@@ -31,6 +32,8 @@ const List = ({ items }) => <div>{items.map(([k, v]) => <div className="li" key=
 
 export default function Stats({ onAdd, onRecap }) {
   const [all, setAll] = useState(null)
+  const [loadErr, setLoadErr] = useState(false)
+  const [tick, setTick] = useState(0)
   const [subs, setSubs] = useState([])
   const [open, setOpen] = useState(null)
   const [m, setM] = useState(first(new Date()))
@@ -38,7 +41,9 @@ export default function Stats({ onAdd, onRecap }) {
   const [busy, setBusy] = useState(false)
   const [storyErr, setStoryErr] = useState('')
   useEffect(() => {
-    supabase.from('screenings').select('*, cinemas(name)').then(async ({ data }) => {
+    supabase.from('screenings').select('*, cinemas(name)').then(async ({ data, error }) => {
+      if (error) { console.error(error); setLoadErr(true); return }
+      setLoadErr(false)
       const rows = data || []
       setAll(rows)
       const missing = rows.filter((r) => (!r.original_language || r.actors == null || r.vote_count == null) && r.tmdb_id).slice(0, 40)
@@ -53,8 +58,8 @@ export default function Stats({ onAdd, onRecap }) {
       if (missing.length) setAll([...rows])
     })
     supabase.from('subscriptions').select('*').then(({ data }) => setSubs(data || []))
-  }, [])
-  if (!all) return null
+  }, [tick])
+  if (!all) return <Loading error={loadErr} onRetry={() => { setLoadErr(false); setTick((t) => t + 1) }} />
   const key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`
   const total = mode === 'total'
   const rows = total ? all : all.filter((r) => r.seen_on.startsWith(key))

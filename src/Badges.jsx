@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Modal from './Modal'
+import Loading from './Loading'
 
 const local = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
 const iso = (t) => `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`
@@ -52,8 +53,10 @@ const tierOf = (f, i) => (f.levels.length === 1 ? 2 : Math.min(i, 2))
 export default function Badges() {
   const [rows, setRows] = useState(null)
   const [open, setOpen] = useState(null)
-  useEffect(() => { supabase.from('screenings').select('*, cinemas(name)').then(({ data }) => setRows(data || [])) }, [])
-  if (!rows) return null
+  const [loadErr, setLoadErr] = useState(false)
+  const [tick, setTick] = useState(0)
+  useEffect(() => { supabase.from('screenings').select('*, cinemas(name)').then(({ data, error }) => { if (error) { console.error(error); setLoadErr(true) } else { setLoadErr(false); setRows(data || []) } }) }, [tick])
+  if (!rows) return <Loading error={loadErr} onRetry={() => { setLoadErr(false); setTick((t) => t + 1) }} />
   const sorted = [...rows].sort((a, b) => (a.seen_on + (a.seen_time || '')).localeCompare(b.seen_on + (b.seen_time || '')))
   const list = FAMILIES.map((f) => { const v = f.val(sorted); return { ...f, v, cur: f.cur ? f.cur(sorted) : null, reached: f.levels.filter((l) => v >= l).length } })
     .sort((a, b) => (b.reached > 0) - (a.reached > 0))
