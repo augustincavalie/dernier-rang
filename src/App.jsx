@@ -88,20 +88,20 @@ export default function App() {
   const openAdd = () => openScreen('adding', () => setAdding(true), '/ajouter')
   const openAccount = () => openScreen('view', () => setView('account'), '/compte')
   const openRecap = () => openScreen('view', () => setView('recap'), '/recap')
-  if (pathLegal) return <><Brand /><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></>
+  if (pathLegal) return <><Brand /><main id="main" tabIndex={-1}><Legal page={pathLegal} onBack={() => setPathLegal(null)} onOpen={setPathLegal} /></main></>
   if (session === undefined) return <div className="splash"><img src="/logo-ticket.png" alt="Dernier Rang" width="260" height="115" /></div>
   if (!session) return <Login />
-  if (legal) return <><Brand /><Legal page={legal} onBack={() => closeScreen('legal')} onOpen={setLegal} /></>
-  if (view === 'recap') return <><Brand /><Recap onBack={() => closeScreen('view')} /></>
-  if (view === 'account') return <><Brand /><Account onBack={() => closeScreen('view')} /></>
-  if (editing) return <><Brand /><AddScreening initial={editing} onClose={(saved) => { closeScreen('editing'); if (saved) setVersion((v) => v + 1) }} /></>
-  if (adding) return <><Brand /><AddScreening onClose={(saved) => { closeScreen('adding'); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></>
+  if (legal) return <><Brand /><main id="main" tabIndex={-1}><Legal page={legal} onBack={() => closeScreen('legal')} onOpen={setLegal} /></main></>
+  if (view === 'recap') return <><Brand /><main id="main" tabIndex={-1}><Recap onBack={() => closeScreen('view')} /></main></>
+  if (view === 'account') return <><Brand /><main id="main" tabIndex={-1}><Account onBack={() => closeScreen('view')} /></main></>
+  if (editing) return <><Brand /><main id="main" tabIndex={-1}><AddScreening initial={editing} onClose={(saved) => { closeScreen('editing'); if (saved) setVersion((v) => v + 1) }} /></main></>
+  if (adding) return <><Brand /><main id="main" tabIndex={-1}><AddScreening onClose={(saved) => { closeScreen('adding'); if (saved) { setVersion((v) => v + 1); supabase.from('screenings').select('id', { count: 'exact', head: true }).then(({ count }) => { if (count === 1) setReward(true) }) } }} /></main></>
   return (
     <div className="app">
       {reward && <Reward onClose={() => setReward(false)} onStats={() => { setReward(false); goTab('stats') }} />}
       {tour && <Tour onTab={showTab} onClose={() => setTour(false)} />}
       <Brand onAccount={openAccount} />
-      <main>
+      <main id="main" tabIndex={-1}>
         {tab === 'seances' && <History key={version} onAccount={openAccount} onEdit={(r) => openScreen('editing', () => setEditing(r))} onReco={() => goTab('toi')} onAdd={openAdd} />}
         {tab === 'toi' && <Recos />}
         {tab === 'stats' && <Stats key={version} onAdd={openAdd} onRecap={openRecap} />}

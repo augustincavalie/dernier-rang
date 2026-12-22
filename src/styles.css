@@ -242,3 +242,21 @@ input,select,textarea{width:100%;background:var(--card);border:2px solid var(--l
 .big,.li b,.bh em,.note,.cap b,.hero b,.vs-grid b,.rc-txt strong{font-variant-numeric:tabular-nums}
 button,a,select,.tap{touch-action:manipulation}
 h1,h2,.sc-title,.lh{text-wrap:balance}
+/* Lien d'évitement (clavier) */
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:#0a0a12;padding:10px 16px;border-radius:30px;font-weight:700;text-decoration:none}
+.skip:focus{top:calc(8px + env(safe-area-inset-top))}
+main:focus{outline:none}
+a.link{text-decoration:none}
+/* Survol (souris uniquement : rien ne change sur téléphone) */
+@media (hover:hover){
+  .btn:not(:disabled):hover{filter:brightness(1.1)}
+  .btn.out:not(:disabled):hover,.btn.danger:not(:disabled):hover{background:#ffffff12}
+  .pill:hover{background:#19e3ff1f}
+  .chip:hover,.dot:hover{border-color:var(--cy);color:var(--tx)}
+  .row:hover,.card[role=button]:hover{border-color:#4a4f86;background:#1d1d36}
+  .mrow:hover{background:#1d1d36}
+  .link:hover,a.link:hover{text-decoration:underline}
+  .nav button:not(.on):not(.plus):hover{color:var(--tx)}
+  .nav .plus:hover{filter:brightness(1.12)}
+  .acct:hover,.x:hover{color:var(--cy)}
+}

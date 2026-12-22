@@ -25,7 +25,7 @@ export default function Login() {
   const verify = async () => { setMsg(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); if (error) { console.error(error); setMsg(friendly(error.message)) } }
   if (legal) return <Legal page={legal} onBack={() => setLegal(null)} onOpen={setLegal} />
   return (
-    <div className="login">
+    <main className="login" id="main">
       <img className="logo-img" src="/logo-ticket.png" alt="Dernier Rang" width="1000" height="443" />
       <p className="tag">Tes séances. Tes stats. Ton récap.</p>
       <p className="small">Dernier Rang est une application gratuite pour recenser tes séances de cinéma : où, quand, avec qui et à quel prix. Tu obtiens des statistiques, des badges, des recommandations et, plus tard, un récap de ton année.</p>
@@ -46,6 +46,6 @@ export default function Login() {
       )}
       <p className="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <LegalFooter onOpen={setLegal} />
-    </div>
+    </main>
   )
 }

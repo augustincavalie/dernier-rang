@@ -1,5 +1,7 @@
 export default function Brand({ onAccount }) {
   return (
+    <>
+    <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Aller au contenu</a>
     <div className="brand">
       <img src="/logo-ticket-mini.png" alt="Dernier Rang" width="160" height="38" />
       {onAccount && (
@@ -8,5 +10,6 @@ export default function Brand({ onAccount }) {
         </button>
       )}
     </div>
+    </>
   )
 }
