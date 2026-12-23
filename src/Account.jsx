@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStacked } from './nav'
 import { supabase } from './supabase'
 import CinemaPicker from './CinemaPicker'
@@ -58,10 +58,27 @@ export default function Account({ onBack }) {
     supabase.from('cinemas').select('name').eq('id', favId).maybeSingle().then(({ data }) => setFavName(data?.name || ''))
   }, [favId])
   const setFav = async (id) => { const { data } = await supabase.auth.updateUser({ data: { favorite_cinema_id: id || null } }); if (data?.user) setUser(data.user) }
-  const addSub = async () => {
-    if (!f.name || !f.price) return
-    const { error } = await supabase.from('subscriptions').insert({ name: f.name, price: +f.price, period: f.period, start_date: f.start_date, end_date: f.end_date || null })
-    if (!error) { setF({ ...f, name: '', price: '', end_date: '' }); load() }
+  const blank = () => ({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
+  const [editId, setEditId] = useState(null) // abonnement en cours de modification
+  const formRef = useRef(null)
+  useEffect(() => { if (editId) formRef.current?.scrollIntoView({ block: 'center' }) }, [editId])
+  const [formErr, setFormErr] = useState('')
+  const [formBusy, setFormBusy] = useState(false)
+  const editSub = (s) => { setFormErr(''); setEditId(s.id); setF({ name: s.name, price: String(s.price), period: s.period, start_date: s.start_date, end_date: s.end_date || '' }) }
+  const resetForm = () => { setFormErr(''); setEditId(null); setF(blank()) }
+  useEffect(() => { if (page !== 'subs') resetForm() }, [page])
+  const saveSub = async () => {
+    if (formBusy) return
+    const price = +String(f.price).replace(',', '.')
+    if (!f.name.trim() || f.price === '' || !(price >= 0)) { setFormErr('Indique le nom et le tarif.'); return }
+    if (!f.start_date) { setFormErr('Indique la date de début.'); return }
+    if (f.end_date && f.end_date < f.start_date) { setFormErr('La date de fin doit être après la date de début.'); return }
+    setFormErr(''); setFormBusy(true)
+    const row = { name: f.name.trim(), price, period: f.period, start_date: f.start_date, end_date: f.end_date || null }
+    const { error } = editId ? await supabase.from('subscriptions').update(row).eq('id', editId) : await supabase.from('subscriptions').insert(row)
+    setFormBusy(false)
+    if (error) { console.error(error); setFormErr('Impossible d’enregistrer l’abonnement. Vérifie ta connexion puis réessaie.'); return }
+    resetForm(); load()
   }
   const [askSub, setAskSub] = useState(null)
   const [subErr, setSubErr] = useState('')
@@ -70,7 +87,7 @@ export default function Account({ onBack }) {
     setSubBusy(true); setSubErr('')
     const { error } = await supabase.from('subscriptions').delete().eq('id', askSub.id)
     setSubBusy(false)
-    if (error) { setSubErr('Cet abonnement est utilisé par des séances : impossible de le supprimer.'); return }
+    if (error) { console.error(error); setSubErr(error.code === '23503' ? 'Cet abonnement est lié à des séances : il ne peut pas être supprimé. Si tu ne l’as plus, garde-le, puis touche « Modifier » et indique une date de fin.' : 'La suppression n’a pas pu être faite. Vérifie ta connexion puis réessaie.'); return }
     setAskSub(null); load()
   }
   const deleteAccount = async () => {
@@ -124,11 +141,12 @@ export default function Account({ onBack }) {
       <div className="row" key={s.id}>
         <div className="info"><b>{s.name}</b>
           <small>{Number(s.price).toFixed(2).replace('.', ',')} € / {s.period === 'an' ? 'an' : 'mois'} · depuis le {fmt(s.start_date)}{s.end_date ? ` jusqu’au ${fmt(s.end_date)}` : ''}</small></div>
-        <button className="link" onClick={() => { setSubErr(''); setAskSub(s) }}>Supprimer</button>
+        <div className="sub-act"><button className="link" onClick={() => editSub(s)} aria-label={`Modifier ${s.name}`}>Modifier</button>
+          <button className="link" onClick={() => { setSubErr(''); setAskSub(s) }} aria-label={`Supprimer ${s.name}`}>Supprimer</button></div>
       </div>
     ))}
-    <h2>AJOUTER UN ABONNEMENT</h2>
-    <div className="card">
+    <h2>{editId ? 'MODIFIER L’ABONNEMENT' : 'AJOUTER UN ABONNEMENT'}</h2>
+    <div className="card" ref={formRef}>
       <label className="lbl" htmlFor="s-name">NOM</label><input id="s-name" placeholder="Ex. : Pass illimité" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <div className="two" style={{ alignItems: 'flex-end' }}>
         <div><label className="lbl" htmlFor="s-price">TARIF (€)</label><input id="s-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(',', '.') })} /></div>
@@ -138,7 +156,10 @@ export default function Account({ onBack }) {
         <div><label className="lbl" htmlFor="s-start">DÉBUT</label><input id="s-start" type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
         <div><label className="lbl" htmlFor="s-end">FIN (FACULTATIF)</label><input id="s-end" type="date" value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
       </div>
-      <button className="btn pink" onClick={addSub}>AJOUTER L’ABONNEMENT</button>
+      {editId && !f.end_date && <button type="button" className="link" onClick={() => setF({ ...f, end_date: today() })}>Je ne l’ai plus : mettre fin aujourd’hui</button>}
+      {formErr && <p className="err" role="alert">{formErr}</p>}
+      <button className="btn pink" onClick={saveSub} disabled={formBusy}>{editId ? 'ENREGISTRER' : 'AJOUTER L’ABONNEMENT'}</button>
+      {editId && <button className="btn out" onClick={resetForm} disabled={formBusy}>Annuler</button>}
       <small>L’abonnement est réparti sur sa période dans tes stats de dépenses.</small>
     </div>
   </>)

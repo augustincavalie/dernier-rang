@@ -4,7 +4,7 @@ import { setGuard } from './nav'
 import { supabase } from './supabase'
 import { actorsOf } from './tmdb'
 import CinemaPicker from './CinemaPicker'
-import { todayLocal } from './utils'
+import { todayLocal, parseDay } from './utils'
 
 const TMDB = 'https://api.themoviedb.org/3'
 const KEY = import.meta.env.VITE_TMDB_KEY
@@ -22,6 +22,8 @@ const Chips = ({ items, value, onChange }) => (
 export default function AddScreening({ onClose, initial }) {
   const [q, setQ] = useState('')
   const [results, setResults] = useState([])
+  const [sState, setSState] = useState('') // recherche de film : '' | 'vide' | 'erreur' | 'fiche'
+  const [retry, setRetry] = useState(0)
   const [film, setFilm] = useState(initial ? { tmdb_id: initial.tmdb_id, title: initial.title, poster_path: initial.poster_path, release_year: initial.release_year, runtime: initial.runtime, genres: initial.genres || [], directors: initial.directors || [], countries: initial.countries || [], original_language: initial.original_language, actors: initial.actors, vote_average: initial.vote_average, vote_count: initial.vote_count } : null)
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
@@ -50,7 +52,8 @@ export default function AddScreening({ onClose, initial }) {
   const createSub = async () => {
     const price = +String(newSub.price).replace(',', '.')
     if (!newSub.name.trim() || newSub.price === '' || !(price >= 0)) { setNewSub({ ...newSub, err: 'Indique le nom et le tarif.' }); return }
-    const { data, error } = await supabase.from('subscriptions').insert({ name: newSub.name.trim(), price, period: newSub.period, start_date: today() }).select('id,name,start_date,end_date').single()
+    if (!newSub.start_date) { setNewSub({ ...newSub, err: 'Indique depuis quand tu as cet abonnement.' }); return }
+    const { data, error } = await supabase.from('subscriptions').insert({ name: newSub.name.trim(), price, period: newSub.period, start_date: newSub.start_date }).select('id,name,start_date,end_date').single()
     if (error) { setNewSub({ ...newSub, err: "Impossible d’enregistrer l’abonnement pour le moment." }); return }
     setSubs((x) => [...x, data]); set('subscription_id', data.id); setNewSub(null)
   }
@@ -73,17 +76,29 @@ export default function AddScreening({ onClose, initial }) {
   }, [])
 
   useEffect(() => {
-    if (q.length < 2) { setResults([]); return }
+    setSState('')
+    if (q.trim().length < 2) { setResults([]); return }
+    let old = false // une réponse arrivée après une nouvelle frappe est ignorée
     const t = setTimeout(async () => {
-      const r = await fetch(`${TMDB}/search/movie?api_key=${KEY}&language=fr-FR&query=${encodeURIComponent(q)}`)
-      const j = await r.json()
-      setResults((j.results || []).slice(0, 6))
+      try {
+        const r = await fetch(`${TMDB}/search/movie?api_key=${KEY}&language=fr-FR&query=${encodeURIComponent(q.trim())}`)
+        if (!r.ok) throw new Error(`TMDB ${r.status}`)
+        const list = ((await r.json()).results || []).slice(0, 6)
+        if (old) return
+        setResults(list); setSState(list.length ? '' : 'vide')
+      } catch (e) { console.error(e); if (!old) { setResults([]); setSState('erreur') } }
     }, 300)
-    return () => clearTimeout(t)
-  }, [q])
+    return () => { old = true; clearTimeout(t) }
+  }, [q, retry])
 
   const pick = async (m) => {
-    const d = await (await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR&append_to_response=credits`)).json()
+    setSState('')
+    let d
+    try {
+      const r = await fetch(`${TMDB}/movie/${m.id}?api_key=${KEY}&language=fr-FR&append_to_response=credits`)
+      if (!r.ok) throw new Error(`TMDB ${r.status}`)
+      d = await r.json()
+    } catch (e) { console.error(e); setSState('fiche'); return }
     setFilm({ tmdb_id: d.id, title: d.title, poster_path: d.poster_path, release_year: +(d.release_date || '').slice(0, 4) || null, runtime: d.runtime || null, genres: (d.genres || []).map((g) => g.name), directors: (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name), countries: (d.production_countries || []).map((c) => c.iso_3166_1), original_language: d.original_language || null, actors: actorsOf(d.credits), vote_average: d.vote_average ?? null, vote_count: d.vote_count ?? null })
     setResults([]); setQ('')
   }
@@ -98,6 +113,7 @@ export default function AddScreening({ onClose, initial }) {
     onClose(true)
   }
   const leave = () => { leaving.current = true; setAsk(false); onClose(false) }
+  const early = subs.find((x) => x.id === f.subscription_id && f.seen_on && x.start_date.slice(0, 7) > f.seen_on.slice(0, 7)) // séance d’un mois antérieur à l’abonnement
   const tryLeave = () => { if (dirty) setAsk(true); else leave() }
 
   return (
@@ -111,7 +127,10 @@ export default function AddScreening({ onClose, initial }) {
         </div>
       ) : (
         <div><label className="lbl" htmlFor="f-film">FILM</label><input id="f-film" autoComplete="off" placeholder="Rechercher un film…" value={q} onChange={(e) => setQ(e.target.value)} />
-          {results.map((m) => <button key={m.id} className="res" onClick={() => pick(m)}>{m.title} <small>{(m.release_date || '').slice(0, 4)}</small></button>)}</div>
+          {results.map((m) => <button key={m.id} className="res" onClick={() => pick(m)}>{m.title} <small>{(m.release_date || '').slice(0, 4)}</small></button>)}
+          {sState === 'vide' && <p className="small left" role="status">Aucun film trouvé. Vérifie l’orthographe ou essaie le titre original.</p>}
+          {sState === 'erreur' && <p className="err" role="alert">La recherche n’a pas fonctionné. Vérifie ta connexion. <button type="button" className="link" onClick={() => setRetry((n) => n + 1)}>Réessayer</button></p>}
+          {sState === 'fiche' && <p className="err" role="alert">Impossible de charger ce film. Vérifie ta connexion, puis touche-le à nouveau.</p>}</div>
       )}
       <h2>QUAND ET OÙ</h2>
       <div className="two">
@@ -123,14 +142,17 @@ export default function AddScreening({ onClose, initial }) {
       <h2>TYPE DE SÉANCE</h2><Chips items={TYPES} value={f.format} onChange={(v) => set('format', v)} />
       <h2>OFFRE / ABONNEMENT</h2>
       <select aria-label="Offre ou abonnement" value={f.subscription_id} onChange={(e) => set('subscription_id', e.target.value)}><option value="">Aucune</option>{subs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-      {!newSub && <button type="button" className="link" onClick={() => setNewSub({ name: '', price: '', period: 'mois' })}>+ Ajouter un abonnement</button>}
+      {!newSub && <button type="button" className="link" onClick={() => setNewSub({ name: '', price: '', period: 'mois', start_date: f.seen_on && f.seen_on < today() ? f.seen_on : today() })}>+ Ajouter un abonnement</button>}
       {newSub && <div className="inline-sub">
         <label className="lbl" htmlFor="n-name">NOM DE L’ABONNEMENT</label><input id="n-name" placeholder="Ex. : ma carte illimitée" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value, err: '' })} />
         <div className="two"><div><label className="lbl" htmlFor="n-price">TARIF (€)</label><input id="n-price" inputMode="decimal" placeholder="0,00" value={newSub.price} onChange={(e) => setNewSub({ ...newSub, price: e.target.value, err: '' })} /></div>
           <div><label className="lbl" htmlFor="n-period">PÉRIODE</label><select id="n-period" value={newSub.period} onChange={(e) => setNewSub({ ...newSub, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div></div>
+        <label className="lbl" htmlFor="n-start">DEPUIS QUAND ?</label><input id="n-start" type="date" max={today()} value={newSub.start_date} onChange={(e) => setNewSub({ ...newSub, start_date: e.target.value, err: '' })} />
+        <p className="small left">Son coût est compté dans tes stats à partir de ce mois-là.</p>
         {newSub.err && <p className="err" role="alert">{newSub.err}</p>}
         <div className="two"><button type="button" className="btn out" onClick={() => setNewSub(null)}>Annuler</button><button type="button" className="btn pink" onClick={createSub}>Ajouter</button></div>
       </div>}
+      {early && <p className="small left" role="status">Cet abonnement commence le {parseDay(early.start_date).toLocaleDateString('fr-FR')} dans l’appli. Si tu l’avais déjà pour cette séance, change sa date de début dans Mon compte, Abonnements.</p>}
       <h2>PRIX PAYÉ (€), SUPPLÉMENT COMPRIS</h2><input aria-label="Prix payé en euros" inputMode="decimal" placeholder="0,00" value={f.price_paid} onChange={(e) => set('price_paid', e.target.value.replace(',', '.'))} />
       {f.subscription_id && <p className="small left">Séance incluse dans ton abonnement ? Laisse vide. Sinon, indique seulement le supplément payé.</p>}
       <h2>AVEC QUI</h2><Chips items={WHO} value={f.with_who} onChange={(v) => set('with_who', v)} />

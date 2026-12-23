@@ -15,7 +15,7 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
   const [subs, setSubs] = useState(null)
   const [favName, setFavName] = useState('')
   const [open, setOpen] = useState(null)
-  const [f, setF] = useState({ name: '', price: '', period: 'mois' })
+  const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today() })
   const [msg, setMsg] = useState('')
   const [guide, setGuide] = useState(false)
   const [pushOn, setPushOn] = useState(null)
@@ -47,9 +47,10 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
   const saveSub = async () => {
     const price = +String(f.price).replace(',', '.')
     if (!f.name.trim() || !(price >= 0) || f.price === '') { setMsg('Indique le nom et le tarif.'); return }
-    const { error } = await supabase.from('subscriptions').insert({ name: f.name.trim(), price, period: f.period, start_date: today() })
+    if (!f.start_date) { setMsg('Indique depuis quand tu as cet abonnement.'); return }
+    const { error } = await supabase.from('subscriptions').insert({ name: f.name.trim(), price, period: f.period, start_date: f.start_date })
     if (error) { setMsg("Impossible d’enregistrer l’abonnement pour le moment."); return }
-    setOpen(null); setMsg(''); setF({ name: '', price: '', period: 'mois' }); load()
+    setOpen(null); setMsg(''); setF({ name: '', price: '', period: 'mois', start_date: today() }); load()
   }
   const activate = async () => {
     setPmsg('')
@@ -100,6 +101,8 @@ export default function Start({ hasScreening, onAdd, onVisible }) {
           <div><label className="lbl" htmlFor="st-price">TARIF (€)</label><input id="st-price" inputMode="decimal" placeholder="0,00" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
           <div><label className="lbl" htmlFor="st-period">PÉRIODE</label><select id="st-period" value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}><option value="mois">par mois</option><option value="an">par an</option></select></div>
         </div>
+        <label className="lbl" htmlFor="st-start">DEPUIS QUAND ?</label><input id="st-start" type="date" max={today()} value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
+        <p className="small left">Son coût est compté dans tes stats à partir de ce mois-là.</p>
         {msg && <p className="err" role="alert">{msg}</p>}
         <button className="btn pink" onClick={saveSub}>Enregistrer</button>
         <button className="btn out" onClick={async () => { await setMeta({ no_subscription: true }); setOpen(null) }}>Je n’ai pas d’abonnement</button>
