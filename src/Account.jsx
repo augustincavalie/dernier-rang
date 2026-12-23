@@ -5,6 +5,7 @@ import CinemaPicker from './CinemaPicker'
 import { LegalHome } from './Legal'
 import Modal from './Modal'
 import Confirm from './Confirm'
+import Confirm from './Confirm'
 import { todayLocal, parseDay } from './utils'
 import InstallGuide, { isStandalone } from './Install'
 import { pushSupported, enablePush, disablePush, updatePrefs, loadPrefs } from './push'
@@ -44,6 +45,7 @@ export default function Account({ onBack }) {
   }
   const setPref = async (k, v) => { const n = { ...pp, [k]: v }; setPp(n); await updatePrefs(n) }
   const [busy, setBusy] = useState(false)
+  const [out, setOut] = useState(false)
   const [delErr, setDelErr] = useState('')
   const [f, setF] = useState({ name: '', price: '', period: 'mois', start_date: today(), end_date: '' })
   const load = async () => {
@@ -182,7 +184,7 @@ export default function Account({ onBack }) {
         {row('#e68c1e', '?', 'Aide', 'Comment ça marche, nous écrire', () => openPage('help'))}
         {row('#5a5f8c', '§', 'Informations légales', 'Mentions, confidentialité', () => openLegal(true))}
       </div>
-      <button className="btn out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
+      <button className="btn out" onClick={() => setOut(true)}>Se déconnecter</button>
       <button className="del-link" onClick={() => { setDel(1); setDelErr('') }}>Supprimer mon compte</button>
       <p className="small">Données de films : TMDB. Données de cinémas : © les contributeurs d’OpenStreetMap, licence ODbL.</p>
     </div>
@@ -210,6 +212,7 @@ export default function Account({ onBack }) {
           <button className="btn danger" disabled={busy} onClick={deleteAccount}>{busy ? 'Suppression…' : 'Valider la suppression'}</button>
         </Modal>
       )}
+      {out && <Confirm title="SE DÉCONNECTER ?" text="Tes séances restent enregistrées. Pour revenir, il suffira de te reconnecter avec ton adresse e-mail (ou Google)." keep="RESTER CONNECTÉ" yes="Me déconnecter" onKeep={() => setOut(false)} onYes={() => supabase.auth.signOut({ scope: 'local' })} />}
       {help && <Modal title="Comment ça marche" onClose={() => setHelp(false)}>{HELP.map(([t, d]) => <div key={t}><h2>{t.toUpperCase()}</h2><p className="lg">{d}</p></div>)}</Modal>}
     </>
   )
